@@ -9,6 +9,7 @@ export type Mode = "live" | "demo";
 
 export interface ItineraryDay { day: number; title: string; desc: string }
 export interface Departure { date: string; seats: number }
+export interface PermitItem { name: string; note: string }
 export interface WhyPoint { icon: string; title: string; desc: string }
 export interface Faq { q: string; a: string }
 export interface Testimonial { q: string; n: string; c: string; r: number }
@@ -51,6 +52,10 @@ export interface Package {
   includes: string[];
   excludes: string[];
   departures?: Departure[];
+  /** Required permits & paperwork shown as passport stamps on the detail page. */
+  permits?: PermitItem[];
+  /** Field photos for the detail-page gallery. */
+  gallery?: string[];
   image: string;
   featured: boolean;
   active: boolean;
@@ -729,6 +734,94 @@ export const seedPackages: Package[] = [
   },
 ];
 
+/* attach permits & gallery per package (keeps the seed items lean) */
+const PKG_EXTRAS: Record<string, { permits?: PermitItem[]; gallery: string[] }> = {
+  "everest-base-camp-trek": {
+    permits: [
+      { name: "Sagarmatha National Park Entry", note: "NPR 3,000 · arranged by us" },
+      { name: "TIMS Card", note: "NPR 2,000 · blue card, via agency" },
+      { name: "Khumbu Pasang Lhamu Rural Fee", note: "NPR 2,000 · paid in Lukla" },
+      { name: "Passport photos", note: "2 copies · bring originals" },
+    ],
+    gallery: [IMG.everest, IMG.poonhill, IMG.boudhanath, IMG.food],
+  },
+  "annapurna-circuit": {
+    permits: [
+      { name: "ACAP Entry Permit", note: "NPR 3,000 · arranged by us" },
+      { name: "TIMS Card", note: "NPR 2,000 · blue card" },
+    ],
+    gallery: [IMG.annapurna, IMG.poonhill, IMG.food],
+  },
+  "langtang-valley-trek": {
+    permits: [
+      { name: "Langtang National Park Entry", note: "NPR 3,000 · arranged by us" },
+      { name: "TIMS Card", note: "NPR 2,000 · blue card" },
+    ],
+    gallery: [IMG.langtang, IMG.hero, IMG.food],
+  },
+  "chitwan-jungle-safari": {
+    permits: [{ name: "Chitwan National Park Entry", note: "NPR 1,500 / day · included" }],
+    gallery: [IMG.chitwan, IMG.hero],
+  },
+  "pokhara-valley-paragliding": {
+    permits: [{ name: "Paragliding waiver", note: "Signed on-site with the pilot" }],
+    gallery: [IMG.pokhara, IMG.food],
+  },
+  "upper-mustang-trek": {
+    permits: [
+      { name: "Restricted Area Permit", note: "USD 500 / 10 days · we file it" },
+      { name: "ACAP Entry Permit", note: "NPR 3,000" },
+      { name: "Special group requirement", note: "Min. 2 trekkers + licensed guide" },
+    ],
+    gallery: [IMG.mustang, IMG.hero],
+  },
+  "kathmandu-heritage-day": {
+    permits: [{ name: "Monument entry tickets", note: "All four UNESCO sites · included" }],
+    gallery: [IMG.boudhanath, IMG.hero, IMG.food],
+  },
+  "himalayan-classroom-school-college": {
+    permits: [
+      { name: "ACAP Entry Permit", note: "NPR 3,000 · filed under school group" },
+      { name: "TIMS Card", note: "Group TIMS · handled by Paila" },
+      { name: "School consent forms", note: "Templates provided at booking" },
+    ],
+    gallery: [SCHOOL_COVER, IMG.poonhill, IMG.hero],
+  },
+  "summit-minds-corporate-retreat": {
+    permits: [{ name: "Activity waivers", note: "Signed at check-in · corporate invoice" }],
+    gallery: [CORPORATE_COVER, IMG.pokhara],
+  },
+  "bangkok-pattaya-escape": {
+    permits: [
+      { name: "Thai visa", note: "On arrival for most passports · ~USD 60" },
+      { name: "Passport validity", note: "6+ months from entry" },
+    ],
+    gallery: [THAILAND_COVER, IMG.hero],
+  },
+  "dubai-desert-skyline": {
+    permits: [
+      { name: "UAE e-visa", note: "We process it · 3–4 working days" },
+      { name: "Passport validity", note: "6+ months from entry" },
+    ],
+    gallery: [DUBAI_COVER, IMG.hero],
+  },
+  "bali-island-retreat": {
+    permits: [{ name: "Indonesia visa on arrival", note: "NPR ~35 USD · paid at the airport" }],
+    gallery: [BALI_COVER, IMG.hero],
+  },
+  "golden-triangle-india": {
+    permits: [
+      { name: "Indian e-visa", note: "Apply 7+ days ahead · we guide you" },
+      { name: "Taj Mahal ticket", note: "Foreigner quota · included" },
+    ],
+    gallery: [INDIA_COVER, IMG.boudhanath],
+  },
+};
+for (const p of seedPackages) {
+  const ex = PKG_EXTRAS[p.slug];
+  if (ex) { p.permits = ex.permits; p.gallery = ex.gallery; }
+}
+
 export const seedBlogs: Blog[] = [
   {
     id: 1, slug: "everest-base-camp-packing-list", title: "The Honest EBC Packing List (and the 7 things to leave behind)", category: "Gear",
@@ -886,7 +979,7 @@ export function logout() { setToken(null); clearSession(); }
 const API_BASE: string =
   ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL ?? "/api");
 
-const DB_KEY = "paila_db_v5";
+const DB_KEY = "paila_db_v6";
 let cachedMode: Mode | null = null;
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -1046,6 +1139,8 @@ export async function savePackage(data: Partial<Package>): Promise<Package> {
     includes: data.includes || [],
     excludes: data.excludes || [],
     departures: data.departures || [],
+    permits: data.permits || [],
+    gallery: data.gallery || [],
     image: data.image || IMG.hero,
     featured: data.featured ?? false,
     active: data.active ?? true,

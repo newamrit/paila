@@ -269,6 +269,7 @@ export function PackageDetailPage() {
   const { slug } = useParams();
   const [pkg, setPkg] = useState<Package | null | undefined>(undefined);
   const [openDay, setOpenDay] = useState(0);
+  const [lightbox, setLightbox] = useState(-1);
 
   useEffect(() => {
     let live = true;
@@ -291,6 +292,7 @@ export function PackageDetailPage() {
   }
 
   const intl = pkgRegion(pkg) === "International";
+  const gallery = pkg.gallery || [];
   const stats: { icon: IconName; l: string; v: string }[] = [
     { icon: intl ? "globe" : "mountain", l: "Region", v: intl ? "International tour" : "Domestic · Nepal" },
     { icon: "clock", l: "Duration", v: `${pkg.durationDays} days` },
@@ -383,9 +385,39 @@ export function PackageDetailPage() {
             </div>
           </Reveal>
 
+          {/* permits & paperwork */}
+          {pkg.permits && pkg.permits.length > 0 && (
+            <Reveal>
+              <SectionTitle n="03" label="Permits & paperwork" />
+              <p className="mt-4 text-sm text-fog leading-relaxed">
+                Every stamp below is handled by the Chabahil desk before you fly — you carry the papers, we do the queueing.
+              </p>
+              <div className="mt-6 grid sm:grid-cols-2 gap-4">
+                {pkg.permits.map((p, i) => (
+                  <Reveal key={p.name} delay={i * 90}>
+                    <div className="group relative border border-dashed border-line rounded-md px-5 py-4 transition-all duration-300 hover:border-saffron hover:-translate-y-1 hover:rotate-[-0.6deg] bg-pine/40">
+                      <span className="absolute -top-2.5 left-4 font-mono text-[9px] uppercase tracking-[0.24em] px-2 bg-ink text-fog border border-line rounded-sm group-hover:text-saffron group-hover:border-saffron/60 transition-colors">
+                        Permit {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <div className="flex items-start gap-3.5">
+                        <span className="w-10 h-10 shrink-0 rounded-md bg-pine2 border border-line flex items-center justify-center text-saffron group-hover:bg-saffron group-hover:text-coal group-hover:border-saffron transition-all duration-300 mt-1">
+                          <Icon name="doc" className="w-4.5 h-4.5" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="display block text-[15px] text-snow group-hover:text-saffron transition-colors leading-tight">{p.name}</span>
+                          <span className="block font-mono text-[11px] text-fog mt-1.5">{p.note}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </Reveal>
+          )}
+
           {/* includes / excludes */}
           <Reveal>
-            <SectionTitle n="03" label="What's in the price" />
+            <SectionTitle n={pkg.permits && pkg.permits.length > 0 ? "04" : "03"} label="What's in the price" />
             <div className="mt-6 grid sm:grid-cols-2 gap-5">
               <div className="card-dark p-6">
                 <p className="kicker mb-4">Includes</p>
@@ -416,6 +448,94 @@ export function PackageDetailPage() {
           <Reveal delay={150}>
             <BookingPanel pkg={pkg} />
           </Reveal>
+        </div>
+      </div>
+
+      {/* field photos */}
+      {gallery.length > 0 && (
+        <section className="container-x mt-24">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionTitle n={pkg.permits && pkg.permits.length > 0 ? "05" : "04"} label="Field photos" />
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-fog mb-1">
+                {gallery.length} frames · click to enlarge
+              </p>
+            </div>
+          </Reveal>
+          <div className="mt-8 grid grid-cols-2 md:grid-cols-4 auto-rows-[150px] md:auto-rows-[190px] gap-3 md:gap-4">
+            {gallery.map((src, i) => (
+              <Reveal key={`${src}-${i}`} delay={(i % 4) * 90} className={i === 0 ? "col-span-2 row-span-2" : i === 3 && gallery.length > 4 ? "col-span-2" : ""}>
+                <button
+                  onClick={() => setLightbox(i)}
+                  className="group relative w-full h-full min-h-[150px] md:min-h-[190px] rounded-md overflow-hidden border border-line hover:border-saffron/70 transition-all duration-300 cursor-zoom-in"
+                  aria-label={`Open photo ${i + 1}`}
+                >
+                  <img src={src} alt={`${pkg.title} — photo ${i + 1}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.08]" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <span className="absolute bottom-2.5 left-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-snow opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                    <Icon name="search" className="w-3.5 h-3.5" /> {String(i + 1).padStart(2, "0")} / {String(gallery.length).padStart(2, "0")}
+                  </span>
+                </button>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <GalleryLightbox images={pkg.gallery || []} index={lightbox} onClose={() => setLightbox(-1)} onNav={setLightbox} title={pkg.title} />
+    </div>
+  );
+}
+
+/* ---------------- gallery lightbox ---------------- */
+
+function GalleryLightbox({ images, index, onClose, onNav, title }: {
+  images: string[]; index: number; onClose: () => void; onNav: (i: number) => void; title: string;
+}) {
+  useEffect(() => {
+    if (index < 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onNav((index + 1) % images.length);
+      if (e.key === "ArrowLeft") onNav((index - 1 + images.length) % images.length);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [index, images.length, onClose, onNav]);
+
+  if (index < 0 || !images.length) return null;
+
+  return (
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 md:p-10 fade-in">
+      <div className="absolute inset-0 bg-ink/92 backdrop-blur-md" onClick={onClose} />
+      <div className="relative max-w-5xl w-full pop-in">
+        <img key={index} src={images[index]} alt={`${title} — photo ${index + 1}`} className="fade-in w-full max-h-[76vh] object-contain rounded-md border border-line shadow-2xl shadow-ink" />
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-fog">
+            {title} · <span className="text-saffron">{String(index + 1).padStart(2, "0")}</span> / {String(images.length).padStart(2, "0")}
+          </p>
+          <div className="flex items-center gap-2.5">
+            <button onClick={() => onNav((index - 1 + images.length) % images.length)} aria-label="Previous photo"
+              className="w-10 h-10 rounded-md border border-line flex items-center justify-center text-fog hover:text-saffron hover:border-saffron transition-colors cursor-pointer">
+              <Icon name="chevronLeft" className="w-4 h-4" />
+            </button>
+            <button onClick={() => onNav((index + 1) % images.length)} aria-label="Next photo"
+              className="w-10 h-10 rounded-md border border-line flex items-center justify-center text-fog hover:text-saffron hover:border-saffron transition-colors cursor-pointer">
+              <Icon name="chevronRight" className="w-4 h-4" />
+            </button>
+            <button onClick={onClose} aria-label="Close gallery"
+              className="w-10 h-10 rounded-md border border-line flex items-center justify-center text-fog hover:text-flame hover:border-flame transition-colors cursor-pointer">
+              <Icon name="x" className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+        {/* film-strip dots */}
+        <div className="mt-4 flex justify-center gap-2">
+          {images.map((_, k) => (
+            <button key={k} onClick={() => onNav(k)} aria-label={`Go to photo ${k + 1}`}
+              className={`h-1.5 rounded-full transition-all duration-400 cursor-pointer ${k === index ? "w-8 bg-saffron" : "w-3 bg-snow/25 hover:bg-snow/50"}`} />
+          ))}
         </div>
       </div>
     </div>

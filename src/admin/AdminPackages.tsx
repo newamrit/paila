@@ -3,7 +3,7 @@ import { Icon } from "../components/Icons";
 import { Confirm, Modal, Spinner, StatusPill, DiffDots, toast } from "../components/shared";
 import { PageHead, TableWrap, Th, Td, IconBtn } from "./Admin";
 import { fetchPackages, savePackage, deletePackage, IMG, SCHOOL_COVER, CORPORATE_COVER, THAILAND_COVER, DUBAI_COVER, BALI_COVER, INDIA_COVER, fmtMoney, slugify, pkgRegion, pkgCustom } from "../lib/data";
-import type { Package, ItineraryDay, Departure } from "../lib/data";
+import type { Package, ItineraryDay, Departure, PermitItem } from "../lib/data";
 
 const CATEGORIES = ["Trekking", "Safari", "Adventure", "Culture", "School & College", "Corporate", "International Tour", "Day Tour"];
 const DIFFICULTIES = ["Easy", "Moderate", "Challenging", "Hard"] as const;
@@ -34,6 +34,7 @@ interface FormState {
   short: string; description: string; highlights: string; includes: string; excludes: string;
   image: string; featured: boolean; active: boolean; slug: string;
   itinerary: ItineraryDay[]; departures: Departure[];
+  permits: PermitItem[]; gallery: string[];
 }
 
 const emptyForm: FormState = {
@@ -43,6 +44,7 @@ const emptyForm: FormState = {
   short: "", description: "", highlights: "", includes: "", excludes: "",
   image: IMAGE_CHOICES[0].url, featured: false, active: true, slug: "",
   itinerary: [{ day: 1, title: "", desc: "" }], departures: [],
+  permits: [], gallery: [],
 };
 
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -81,6 +83,7 @@ export default function AdminPackages() {
       image: p.image, featured: p.featured, active: p.active, slug: p.slug,
       itinerary: p.itinerary.length ? p.itinerary : [{ day: 1, title: "", desc: "" }],
       departures: p.departures || [],
+      permits: p.permits || [], gallery: p.gallery || [],
     });
     setOpen(true);
   };
@@ -89,6 +92,8 @@ export default function AdminPackages() {
     F({ itinerary: form.itinerary.map((d, k) => (k === i ? { ...d, ...patch } : d)) });
   const depRow = (i: number, patch: Partial<Departure>) =>
     F({ departures: form.departures.map((d, k) => (k === i ? { ...d, ...patch } : d)) });
+  const permitRow = (i: number, patch: Partial<PermitItem>) =>
+    F({ permits: form.permits.map((p, k) => (k === i ? { ...p, ...patch } : p)) });
 
   const save = async () => {
     if (!form.title.trim()) { toast("Title is required.", "err"); return; }
@@ -107,6 +112,8 @@ export default function AdminPackages() {
         image: form.image, featured: form.featured, active: form.active,
         itinerary: form.itinerary.filter((d) => d.title.trim()),
         departures: form.departures.filter((d) => d.date),
+        permits: form.permits.filter((p) => p.name.trim()),
+        gallery: form.gallery.filter(Boolean),
       });
       toast(form.id ? "Package updated." : "Package created.", "ok");
       setOpen(false);
@@ -359,6 +366,68 @@ export default function AdminPackages() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* permits */}
+          <div className="sm:col-span-2">
+            <div className="flex items-center justify-between mb-2">
+              <span className="label-dark mb-0">Permits & paperwork (shown as stamps on the package page)</span>
+              <button type="button" onClick={() => F({ permits: [...form.permits, { name: "", note: "" }] })}
+                className="font-mono text-[11px] uppercase tracking-[0.14em] text-saffron hover:text-snow flex items-center gap-1.5 transition-colors cursor-pointer">
+                <Icon name="plus" className="w-3.5 h-3.5" /> Add permit
+              </button>
+            </div>
+            {form.permits.length === 0 ? (
+              <p className="text-xs text-fog/80 bg-pine2 border border-line rounded-md px-4 py-3">No permits listed — the section stays hidden on the package page.</p>
+            ) : (
+              <div className="space-y-2">
+                {form.permits.map((p, i) => (
+                  <div key={i} className="flex gap-2 items-center">
+                    <input className="input-dark py-2.5 flex-1" placeholder="Permit name — e.g. Sagarmatha National Park Entry" value={p.name} onChange={(e) => permitRow(i, { name: e.target.value })} />
+                    <input className="input-dark py-2.5 flex-1" placeholder="Cost / note — e.g. NPR 3,000 · arranged by us" value={p.note} onChange={(e) => permitRow(i, { note: e.target.value })} />
+                    <button type="button" onClick={() => F({ permits: form.permits.filter((_, k) => k !== i) })}
+                      className="w-9 h-9 shrink-0 rounded-md border border-line text-fog hover:text-flame hover:border-flame flex items-center justify-center transition-colors cursor-pointer" aria-label="Remove permit">
+                      <Icon name="trash" className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* gallery */}
+          <div className="sm:col-span-2">
+            <span className="label-dark">Gallery — field photos on the package page</span>
+            {form.gallery.length > 0 && (
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-3">
+                {form.gallery.map((g, i) => (
+                  <div key={`${g}-${i}`} className="group relative rounded-md overflow-hidden border border-line aspect-[4/3]">
+                    <img src={g} alt="" className="w-full h-full object-cover" />
+                    <button type="button" onClick={() => F({ gallery: form.gallery.filter((_, k) => k !== i) })}
+                      className="absolute top-1 right-1 w-6 h-6 rounded-md bg-ink/85 border border-line text-fog hover:text-flame hover:border-flame flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all cursor-pointer" aria-label="Remove photo">
+                      <Icon name="x" className="w-3.5 h-3.5" />
+                    </button>
+                    {i === 0 && <span className="absolute bottom-1 left-1 font-mono text-[8px] uppercase tracking-widest bg-ink/85 text-saffron px-1.5 py-0.5 rounded-sm">cover slot</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-1.5 mb-2.5">
+              {IMAGE_CHOICES.map((c) => (
+                <button key={c.label} type="button" title={`Add ${c.label}`}
+                  onClick={() => F({ gallery: [...form.gallery, c.url] })}
+                  className="relative w-12 h-9 rounded overflow-hidden border border-line opacity-70 hover:opacity-100 hover:border-saffron hover:scale-105 transition-all cursor-pointer">
+                  <img src={c.url} alt={c.label} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+            <input className="input-dark font-mono text-xs" placeholder="…or paste an image URL and press Enter"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  const v = (e.target as HTMLInputElement).value.trim();
+                  if (v) { F({ gallery: [...form.gallery, v] }); (e.target as HTMLInputElement).value = ""; }
+                }
+              }} />
           </div>
 
           <div className="sm:col-span-2 flex flex-wrap gap-x-8 gap-y-3 pt-1">
