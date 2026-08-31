@@ -3,7 +3,7 @@ import { Icon } from "../components/Icons";
 import { Spinner, toast } from "../components/shared";
 import { PageHead } from "./Admin";
 import { useSite } from "../App";
-import { fetchSettings, updateSettings, uploadLogo, demoReset, DEFAULT_SECTIONS } from "../lib/data";
+import { fetchSettings, updateSettings, uploadLogo, demoReset, DEFAULT_SECTIONS, HERO_IMAGE_CHOICES, IMG } from "../lib/data";
 import type { Settings, VisibilityFlags } from "../lib/data";
 
 const WHY_ICONS = ["shield", "users", "heart", "phone", "compass", "globe", "flag", "route", "star", "check"];
@@ -16,6 +16,65 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
     >
       <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-pine2 border border-line shadow transition-all duration-300 ${on ? "left-[22px]" : "left-0.5"}`} />
     </button>
+  );
+}
+
+function HeroImageControl({ s, F }: { s: Settings; F: (p: Partial<Settings>) => void }) {
+  const isStatic = s.heroMode === "static";
+  const current = s.heroImage || IMG.hero;
+  const isPreset = HERO_IMAGE_CHOICES.some((c) => c.url === current);
+  return (
+    <div className="sm:col-span-2 mt-2 pt-5 border-t border-line/60">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-fog">Hero backdrop</p>
+          <p className="text-[12px] text-fog mt-0.5">Rotate through your top packages, or pin a single image.</p>
+        </div>
+        <div className="flex rounded-md border border-line overflow-hidden">
+          {([["slider", "Rotating slider"], ["static", "Static image"]] as const).map(([mode, label]) => (
+            <button key={mode} type="button" onClick={() => F({ heroMode: mode })}
+              className={`px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer ${s.heroMode === mode ? "bg-saffron text-coal font-bold" : "text-fog hover:text-snow hover:bg-pine2"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {isStatic && (
+        <div className="fade-in">
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 mb-3">
+            {HERO_IMAGE_CHOICES.map((c) => (
+              <button key={c.url} type="button" onClick={() => F({ heroImage: c.url })} title={c.label}
+                className={`relative rounded-md overflow-hidden border-2 transition-all cursor-pointer aspect-[4/3] group ${current === c.url ? "border-saffron scale-[1.04] shadow-lg shadow-saffron/20" : "border-line opacity-70 hover:opacity-100 hover:-translate-y-0.5"}`}>
+                <img src={c.url} alt={c.label} className="w-full h-full object-cover" />
+                {current === c.url && (
+                  <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-saffron text-coal flex items-center justify-center">
+                    <Icon name="check" className="w-3 h-3" />
+                  </span>
+                )}
+                <span className="absolute inset-x-0 bottom-0 bg-ink/80 text-snow text-[9px] font-mono px-1 py-0.5 truncate opacity-0 group-hover:opacity-100 transition-opacity">{c.label}</span>
+              </button>
+            ))}
+          </div>
+          <label className="block">
+            <span className="label-dark">Or paste a custom image URL {!isPreset && "(custom)"}</span>
+            <input className="input-dark font-mono text-xs" value={isPreset ? "" : current} onChange={(e) => F({ heroImage: e.target.value })} placeholder="https://…/your-hero.jpg" />
+          </label>
+          {current && (
+            <div className="mt-4 relative rounded-md overflow-hidden border border-line group">
+              <img src={current} alt="Hero preview" className="w-full h-40 md:h-52 object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              <span className="absolute top-2 left-2 font-mono text-[9px] uppercase tracking-[0.2em] bg-ink/80 text-saffron px-2 py-1 rounded">Live preview</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {!isStatic && (
+        <p className="text-[12px] text-fog bg-pine2 border border-line rounded-md px-4 py-3">
+          Slider mode shows your first three active package covers, crossfading every 6 seconds. To feature specific images, mark those packages as featured.
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -196,6 +255,7 @@ export default function AdminSettings() {
           <label className="block sm:col-span-2"><span className="label-dark">Kicker line</span><input className="input-dark" value={s.heroKicker} onChange={(e) => F({ heroKicker: e.target.value })} /></label>
           <label className="block sm:col-span-2"><span className="label-dark">Headline</span><input className="input-dark" value={s.heroTitle} onChange={(e) => F({ heroTitle: e.target.value })} /></label>
           <label className="block sm:col-span-2"><span className="label-dark">Intro paragraph</span><textarea rows={3} className="input-dark resize-y" value={s.heroSub} onChange={(e) => F({ heroSub: e.target.value })} /></label>
+          <HeroImageControl s={s} F={F} />
         </Section>
 
         <Section title="Contact — the Chabahil desk">

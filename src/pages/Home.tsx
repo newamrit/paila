@@ -20,10 +20,14 @@ function HeroSlider({ packages }: { packages: Package[] }) {
   const [i, setI] = useState(0);
   const navigate = useNavigate();
 
+  const isStatic = settings.heroMode === "static";
+  const staticSrc = settings.heroImage || slides[0]?.image || "";
+
   useEffect(() => {
+    if (isStatic) return;
     const t = setInterval(() => setI((v) => (v + 1) % Math.max(1, slides.length)), 6000);
     return () => clearInterval(t);
-  }, [slides.length]);
+  }, [slides.length, isStatic]);
 
   const titleLines = useMemo(() => {
     const words = (settings.heroTitle || "").split(" ");
@@ -36,11 +40,17 @@ function HeroSlider({ packages }: { packages: Package[] }) {
   return (
     <section className="relative min-h-[620px] md:min-h-[720px] flex items-end overflow-hidden">
       <div className="absolute inset-0">
-        {slides.map((s, k) => (
-          <div key={s.slug} className={`absolute inset-0 transition-opacity duration-[1200ms] ${k === i ? "opacity-100" : "opacity-0"}`}>
-            <img src={s.image} alt="" className={`w-full h-full object-cover ${k === i ? "kenburns" : ""}`} />
+        {isStatic ? (
+          <div className="absolute inset-0">
+            {staticSrc && <img src={staticSrc} alt="" className="w-full h-full object-cover kenburns" />}
           </div>
-        ))}
+        ) : (
+          slides.map((s, k) => (
+            <div key={s.slug} className={`absolute inset-0 transition-opacity duration-[1200ms] ${k === i ? "opacity-100" : "opacity-0"}`}>
+              <img src={s.image} alt="" className={`w-full h-full object-cover ${k === i ? "kenburns" : ""}`} />
+            </div>
+          ))
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-transparent" />
       </div>
@@ -72,7 +82,7 @@ function HeroSlider({ packages }: { packages: Package[] }) {
         </div>
       </div>
 
-      {slide && (
+      {!isStatic && slide && (
         <div className="absolute bottom-8 right-8 z-20 hidden md:flex flex-col items-end gap-3">
           <button
             onClick={() => navigate(`/packages/${slide.slug}`)}

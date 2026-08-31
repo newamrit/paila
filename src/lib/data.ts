@@ -164,6 +164,10 @@ export interface Settings {
   heroKicker: string;
   heroTitle: string;
   heroSub: string;
+  /** "slider" = rotate through package covers, "static" = one pinned image. */
+  heroMode?: "slider" | "static";
+  /** URL used when heroMode is "static". */
+  heroImage?: string;
   phone: string;
   whatsapp: string;
   email: string;
@@ -437,6 +441,19 @@ export const IMG = {
   mustang: img("f8d3d6cb-c3e9-41d5-8219-caf8b7ebbcce"), boudhanath: img("2e08eaf1-5fee-4dbb-9793-6dc8412036a8"),
   poonhill: img("0b5734b5-6648-4036-9bbd-654cc42888a1"), food: img("b11ada7b-ca22-47a6-a5ec-2b5af3cf9b99"),
 };
+
+/** Labeled hero-image candidates for the CMS picker. */
+export const HERO_IMAGE_CHOICES: { label: string; url: string }[] = [
+  { label: "Hero panorama", url: IMG.hero },
+  { label: "Everest", url: IMG.everest },
+  { label: "Annapurna", url: IMG.annapurna },
+  { label: "Langtang", url: IMG.langtang },
+  { label: "Chitwan safari", url: IMG.chitwan },
+  { label: "Pokhara", url: IMG.pokhara },
+  { label: "Upper Mustang", url: IMG.mustang },
+  { label: "Boudhanath", url: IMG.boudhanath },
+  { label: "Poon Hill", url: IMG.poonhill },
+];
 
 const svgCover = (body: string) => "image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960">${body}</svg>`);
 
