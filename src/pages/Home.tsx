@@ -321,7 +321,7 @@ function WhyPaila() {
     <section className="relative py-20 md:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_85%_15%,color-mix(in_srgb,var(--t-saffron)_9%,transparent),transparent_60%)]" aria-hidden="true" />
       <p className="absolute right-0 top-6 font-display font-bold text-[26vw] md:text-[15rem] leading-none text-outline select-none pointer-events-none" aria-hidden="true">
-        पैला
+        पाइला
       </p>
       <div className="container-x relative grid lg:grid-cols-[1.25fr_0.9fr] gap-14 lg:gap-20 items-start">
         <div>
