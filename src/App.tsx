@@ -181,6 +181,9 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
 /* ---------------- app ---------------- */
 
 export default function App() {
+  useEffect(() => {
+    (window as unknown as { __PAILA_READY__?: boolean }).__PAILA_READY__ = true;
+  }, []);
   return (
     <ErrorBoundary>
     <SiteProvider>

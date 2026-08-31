@@ -41,10 +41,25 @@
           <path d="M5 38 18 13l8 13.5L32 18l11 20Z" fill="#F1F5F2" />
           <path d="M18 13l3.6 6-3.6 2.8-3.6-2.8Z" fill="#C8452C" />
         </svg>
-        <p>Paila Nepal · loading the trail</p>
+        <p id="bootMsg">Paila Nepal · loading the trail</p>
         <div class="bar"><i></i></div>
       </div>
     </div>
+    <script>
+      window.__PAILA_ERRORS__ = [];
+      window.addEventListener("error", function (e) {
+        window.__PAILA_ERRORS__.push(e.message + (e.filename ? " @ " + e.filename + ":" + e.lineno : ""));
+        var el = document.getElementById("bootMsg");
+        if (el) el.textContent = "Failed to start: " + e.message;
+      });
+      setTimeout(function () {
+        if (!window.__PAILA_READY__) {
+          var el = document.getElementById("bootMsg");
+          if (el && !window.__PAILA_ERRORS__.length)
+            el.textContent = "Still loading… the trail is long";
+        }
+      }, 5000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
