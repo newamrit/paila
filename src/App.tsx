@@ -150,10 +150,39 @@ function GatedPage({ flag, children }: { flag: keyof VisibilityFlags; children: 
   return <PublicLayout>{children}</PublicLayout>;
 }
 
+/* ---------------- error boundary (never render a silent white screen) ---------------- */
+
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ minHeight: "100vh", background: "var(--t-ink)", color: "var(--t-snow)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "Spline Sans Mono, monospace" }}>
+          <div style={{ maxWidth: 560, width: "100%", border: "1px solid var(--t-line)", borderRadius: 8, padding: 28, background: "var(--t-pine)" }}>
+            <p style={{ margin: 0, fontSize: 11, letterSpacing: "0.28em", textTransform: "uppercase", color: "var(--t-flame)" }}>Trail blocked — something broke</p>
+            <h1 style={{ fontFamily: "Bricolage Grotesque, sans-serif", fontSize: 26, margin: "12px 0 8px" }}>The site hit a runtime error</h1>
+            <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 12, lineHeight: 1.6, color: "var(--t-fog)", background: "var(--t-ink)", border: "1px solid var(--t-line)", borderRadius: 6, padding: 14, margin: "14px 0" }}>
+              {String(this.state.error?.message || this.state.error)}
+              {"\n\n"}{this.state.error?.stack?.split("\n").slice(0, 6).join("\n")}
+            </pre>
+            <button onClick={() => { this.setState({ error: null }); window.location.reload(); }}
+              style={{ cursor: "pointer", background: "var(--t-saffron)", color: "#0b161d", border: 0, borderRadius: 6, padding: "10px 18px", fontWeight: 700, fontFamily: "Bricolage Grotesque, sans-serif" }}>
+              Reload the page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 /* ---------------- app ---------------- */
 
 export default function App() {
   return (
+    <ErrorBoundary>
     <SiteProvider>
       <UIProvider>
         <div className="grain">
@@ -181,5 +210,6 @@ export default function App() {
         </div>
       </UIProvider>
     </SiteProvider>
+    </ErrorBoundary>
   );
 }
