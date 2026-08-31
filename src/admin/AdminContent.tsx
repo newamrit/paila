@@ -9,10 +9,11 @@ import {
   DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, DEFAULT_FAQS,
   DEFAULT_FOOTER_BLURB, DEFAULT_FOOTER_CREDIT, DEFAULT_CTA_LABEL, DEFAULT_MAP_EMBED, toMapEmbed,
   DEFAULT_STAMP_TEXT, resolveStampText,
+  DEFAULT_LABELS,
 } from "../lib/data";
 import type {
   Settings, AboutContent, ContactContent, PageIntros, Testimonial, HomeHeadings, Faq,
-  ValueItem, Milestone, TeamMember, PageIntro,
+  ValueItem, Milestone, TeamMember, PageIntro, SiteLabels,
 } from "../lib/data";
 
 const TABS = [
@@ -22,6 +23,61 @@ const TABS = [
   { id: "faqs", label: "FAQs", icon: "doc" as const },
   { id: "intros", label: "Page intros", icon: "edit" as const },
   { id: "footer", label: "Footer & labels", icon: "flag" as const },
+  { id: "labels", label: "Site labels", icon: "edit" as const },
+];
+
+/* Grouped, human-readable map of every editable site label. */
+const LABEL_GROUPS: { title: string; fields: { key: keyof SiteLabels; label: string }[] }[] = [
+  {
+    title: "Navigation menu",
+    fields: [
+      { key: "navHome", label: "Home link" },
+      { key: "navPackages", label: "Packages link" },
+      { key: "navBlogs", label: "Blogs link" },
+      { key: "navAbout", label: "About link" },
+      { key: "navContact", label: "Contact link" },
+    ],
+  },
+  {
+    title: "Hero section",
+    fields: [
+      { key: "heroExploreBtn", label: "Primary hero button" },
+      { key: "heroStoryBtn", label: "Secondary hero button" },
+    ],
+  },
+  {
+    title: "Search widget",
+    fields: [
+      { key: "searchPlaceholder", label: "Search placeholder" },
+      { key: "searchFindBtn", label: "Search button" },
+      { key: "searchEmpty", label: "No-results message" },
+    ],
+  },
+  {
+    title: "Section buttons",
+    fields: [
+      { key: "allPackagesBtn", label: "Featured “All packages” button" },
+      { key: "customQuoteBtn", label: "Programs “custom quote” button" },
+      { key: "askAnythingBtn", label: "FAQ “ask us” button" },
+    ],
+  },
+  {
+    title: "Stats captions",
+    fields: [
+      { key: "statYears", label: "Years caption" },
+      { key: "statTravellers", label: "Travellers caption" },
+      { key: "statRoutes", label: "Routes caption" },
+      { key: "statSuccess", label: "Success caption" },
+    ],
+  },
+  {
+    title: "Footer headings",
+    fields: [
+      { key: "footerExplore", label: "Explore column" },
+      { key: "footerTrails", label: "Top trails column" },
+      { key: "footerFindUs", label: "Find us column" },
+    ],
+  },
 ];
 
 const VALUE_ICONS = ["shield", "users", "heart", "phone", "compass", "globe", "flag", "route", "star", "check"];
@@ -533,6 +589,32 @@ export default function AdminContent() {
           <Card title="Header booking button" hint="The label of the saffron button in the navigation bar.">
             <label className="block"><span className="label-dark">Button label</span>
               <input className="input-dark" value={ctaLabel} onChange={(e) => patch({ ctaLabel: e.target.value })} /></label>
+          </Card>
+        </div>
+      )}
+
+      {/* ============ SITE LABELS ============ */}
+      {tab === "labels" && (
+        <div className="space-y-6">
+          <Card title="Site labels" hint="Every piece of hard-coded copy on the public site — navigation, hero buttons, search, section buttons, stats and footer headings. Leave a field empty to fall back to its default. The {count} token in “All packages” is replaced with the live package count.">
+            {LABEL_GROUPS.map((g) => (
+              <div key={g.title} className="mb-6 last:mb-0">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-saffron mb-3">{g.title}</p>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {g.fields.map((f) => (
+                    <label key={f.key} className="block">
+                      <span className="label-dark">{f.label}</span>
+                      <input
+                        className="input-dark"
+                        value={s.labels?.[f.key] ?? ""}
+                        placeholder={DEFAULT_LABELS[f.key]}
+                        onChange={(e) => patch({ labels: { ...(s.labels || {}), [f.key]: e.target.value } })}
+                      />
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
           </Card>
         </div>
       )}

@@ -177,7 +177,7 @@ export interface Settings {
   footerCredit?: string;
   ctaLabel?: string;
   /** Nav, hero, button, stat and footer labels — all editable in the CMS. */
-  labels?: SiteLabels;
+  labels?: Partial<SiteLabels>;
   about?: AboutContent;
   contact?: ContactContent;
   pageIntros?: PageIntros;

@@ -4,7 +4,7 @@ import { Icon } from "./Icons";
 import { useUI } from "../lib/ui";
 import type { Currency } from "../lib/ui";
 import { useSite } from "../App";
-import { DEFAULT_SECTIONS, DEFAULT_FOOTER_BLURB, DEFAULT_FOOTER_CREDIT, DEFAULT_CTA_LABEL, pkgRegion, pkgCustom } from "../lib/data";
+import { DEFAULT_SECTIONS, DEFAULT_FOOTER_BLURB, DEFAULT_FOOTER_CREDIT, DEFAULT_CTA_LABEL, pkgRegion, pkgCustom, resolveLabels } from "../lib/data";
 import type { Settings, VisibilityFlags } from "../lib/data";
 
 /* ---------------- logo ---------------- */
@@ -127,14 +127,15 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
 /* ---------------- navigation ---------------- */
 
-export function visibleLinks(sections?: VisibilityFlags) {
-  const vis: VisibilityFlags = { ...DEFAULT_SECTIONS, ...(sections || {}) };
+export function visibleLinks(settings?: Settings) {
+  const vis: VisibilityFlags = { ...DEFAULT_SECTIONS, ...(settings?.sections || {}) };
+  const L = resolveLabels(settings?.labels);
   const all = [
-    { to: "/", label: "Home", show: true },
-    { to: "/packages", label: "Packages", show: vis.pagePackages },
-    { to: "/blogs", label: "Blogs", show: vis.pageBlogs },
-    { to: "/about", label: "About", show: vis.pageAbout },
-    { to: "/contact", label: "Contact", show: vis.pageContact },
+    { to: "/", label: L.navHome, show: true },
+    { to: "/packages", label: L.navPackages, show: vis.pagePackages },
+    { to: "/blogs", label: L.navBlogs, show: vis.pageBlogs },
+    { to: "/about", label: L.navAbout, show: vis.pageAbout },
+    { to: "/contact", label: L.navContact, show: vis.pageContact },
   ];
   return all.filter((l) => l.show);
 }
@@ -145,7 +146,7 @@ export function Nav({ settings }: { settings: Settings }) {
   const location = useLocation();
   const { packages } = useSite();
   const vis: VisibilityFlags = { ...DEFAULT_SECTIONS, ...(settings.sections || {}) };
-  const links = visibleLinks(settings.sections);
+  const links = visibleLinks(settings);
   const live = packages.filter((p) => p.active);
   const counts = {
     all: live.length,
@@ -452,7 +453,8 @@ export function KathmanduSkyline() {
 
 export function Footer({ settings, packages }: { settings: Settings; packages: { slug: string; title: string }[] }) {
   const vis: VisibilityFlags = { ...DEFAULT_SECTIONS, ...(settings.sections || {}) };
-  const explore = [...visibleLinks(settings.sections).slice(1)];
+  const L = resolveLabels(settings.labels);
+  const explore = [...visibleLinks(settings).slice(1)];
   const blurb = settings.footerBlurb ?? DEFAULT_FOOTER_BLURB;
   const credit = settings.footerCredit ?? DEFAULT_FOOTER_CREDIT;
   const creditParts = credit.split("♥");
@@ -489,7 +491,7 @@ export function Footer({ settings, packages }: { settings: Settings; packages: {
             )}
           </div>
           <div className="min-w-[160px] flex-1">
-            <h4 className="kicker mb-5">Explore</h4>
+            <h4 className="kicker mb-5">{L.footerExplore}</h4>
             <ul className="space-y-3 text-sm">
               {explore.map((l) => (
                 <li key={l.to}>
@@ -503,7 +505,7 @@ export function Footer({ settings, packages }: { settings: Settings; packages: {
           </div>
           {vis.pagePackages && (
             <div className="min-w-[190px] flex-1">
-              <h4 className="kicker mb-5">Top Trails</h4>
+              <h4 className="kicker mb-5">{L.footerTrails}</h4>
               <ul className="space-y-3 text-sm">
                 {packages.slice(0, 5).map((p) => (
                   <li key={p.slug}>
@@ -514,7 +516,7 @@ export function Footer({ settings, packages }: { settings: Settings; packages: {
             </div>
           )}
           <div className="min-w-[220px] flex-1">
-            <h4 className="kicker mb-5">Find Us</h4>
+            <h4 className="kicker mb-5">{L.footerFindUs}</h4>
             <ul className="space-y-3.5 text-sm text-mist">
               <li className="flex gap-3"><Icon name="mapPin" className="w-4 h-4 text-saffron shrink-0 mt-0.5" /> {settings.address}</li>
               <li className="flex gap-3"><Icon name="phone" className="w-4 h-4 text-saffron shrink-0" /> {settings.phone}</li>

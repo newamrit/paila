@@ -64,9 +64,9 @@ function HeroSlider({ packages }: { packages: Package[] }) {
           <Reveal delay={450}>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link to="/packages" className="btn-solid text-base px-7 py-4 group">
-                Explore Packages <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                {L.heroExploreBtn} <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <Link to="/about" className="btn-line text-base px-7 py-4">Our Story</Link>
+              <Link to="/about" className="btn-line text-base px-7 py-4">{L.heroStoryBtn}</Link>
             </div>
           </Reveal>
         </div>
@@ -97,6 +97,8 @@ function HeroSlider({ packages }: { packages: Package[] }) {
 
 function SearchWidget({ packages }: { packages: Package[] }) {
   const navigate = useNavigate();
+  const { settings } = useSite();
+  const L = resolveLabels(settings.labels);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const categories = useMemo(() => ["All", ...Array.from(new Set(packages.map((p) => p.category)))], [packages]);
@@ -113,7 +115,7 @@ function SearchWidget({ packages }: { packages: Package[] }) {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Icon name="search" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-fog" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search Everest, safari, Mustang…" className="input-dark pl-10" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={L.searchPlaceholder} className="input-dark pl-10" />
         </div>
         <div className="relative sm:w-56">
           <select value={cat} onChange={(e) => setCat(e.target.value)} className="input-dark appearance-none pr-9 cursor-pointer">
@@ -122,12 +124,12 @@ function SearchWidget({ packages }: { packages: Package[] }) {
           <Icon name="chevronDown" className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 text-fog pointer-events-none" />
         </div>
         <button onClick={() => navigate("/packages")} className="btn-solid justify-center sm:w-auto cursor-pointer">
-          Find a trip <Icon name="arrowRight" className="w-4 h-4" />
+          {L.searchFindBtn} <Icon name="arrowRight" className="w-4 h-4" />
         </button>
       </div>
       {q.trim() && (
         <div className="mt-4 grid sm:grid-cols-2 gap-2 fade-in">
-          {results.length === 0 && <p className="text-sm text-fog">No trails match — try “trek”, “safari” or a region.</p>}
+          {results.length === 0 && <p className="text-sm text-fog">{L.searchEmpty}</p>}
           {results.map((p) => (
             <Link key={p.id} to={`/packages/${p.slug}`}
               className="group flex items-center gap-3 p-2 rounded-md border border-line/60 hover:border-saffron/60 hover:bg-pine2 transition-all duration-200">
@@ -263,6 +265,7 @@ function Testimonials({ quotes, heading }: { quotes: Testimonial[]; heading: Pag
 function FaqSection({ faqs, heading }: { faqs: Faq[]; heading: PageIntro }) {
   const [open, setOpen] = useState(0);
   const { settings } = useSite();
+  const L = resolveLabels(settings.labels);
   return (
     <section className="py-20 md:py-28">
       <div className="container-x grid lg:grid-cols-[0.9fr_1.3fr] gap-10 md:gap-16 items-start">
@@ -270,7 +273,7 @@ function FaqSection({ faqs, heading }: { faqs: Faq[]; heading: PageIntro }) {
           <SectionHead kicker={heading.kicker} title={accent(heading.title)} desc={heading.sub} />
           <Reveal delay={150}>
             <Link to="/contact" className="btn-line group mt-8">
-              Ask us anything
+              {L.askAnythingBtn}
               <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </Reveal>
@@ -309,12 +312,17 @@ function FaqSection({ faqs, heading }: { faqs: Faq[]; heading: PageIntro }) {
 
 function WhyPaila() {
   const { settings } = useSite();
+  const L = resolveLabels(settings.labels);
+  const whyHead: PageIntro = {
+    ...DEFAULT_HOME_HEADINGS.whyUs,
+    ...((settings.homeHeadings || {}).whyUs || {}),
+  };
   const points = settings.whyPoints || [];
   const stats = [
-    { n: settings.years, s: "+", l: "years on the trail" },
-    { n: settings.trekkers, s: "+", l: "travellers guided home" },
-    { n: settings.routes, s: "", l: "routes & departures" },
-    { n: settings.successRate, s: "%", l: "summit & pass success" },
+    { n: settings.years, s: "+", l: L.statYears },
+    { n: settings.trekkers, s: "+", l: L.statTravellers },
+    { n: settings.routes, s: "", l: L.statRoutes },
+    { n: settings.successRate, s: "%", l: L.statSuccess },
   ];
   const estYear = new Date().getFullYear() - (settings.years || 12);
   const emblem = settings.stampLogo || settings.logoUrl || "";
@@ -326,7 +334,7 @@ function WhyPaila() {
       </p>
       <div className="container-x relative grid lg:grid-cols-[1.25fr_0.9fr] gap-14 lg:gap-20 items-start">
         <div>
-          <SectionHead kicker={settings.heroKicker.includes("·") ? "Why Paila" : "Why Paila"} title={accent("Born on the trail, ::not in a brochure.")} desc="Paila (पाइला) means “step”. We started in 2012 with one van, four guides and a desk in Chabahil. The desk is bigger now — the philosophy isn't." />
+          <SectionHead kicker={whyHead.kicker} title={accent(whyHead.title)} desc={whyHead.sub} />
           <div className="mt-12 space-y-2">
             {points.map((p, i) => (
               <Reveal key={i} delay={i * 110}>
@@ -407,6 +415,7 @@ function WhyPaila() {
 export default function Home() {
   const { settings, packages, loading } = useSite();
   const sec = { ...DEFAULT_SECTIONS, ...(settings.sections || {}) };
+  const L = resolveLabels(settings.labels);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   useEffect(() => { fetchBlogs().then((b) => setBlogs(b)).catch(() => setBlogs([])); }, []);
 
@@ -443,7 +452,7 @@ export default function Home() {
               <SectionHead kicker={H("featured").kicker} title={accent(H("featured").title)} desc={H("featured").sub} />
               <Reveal delay={150}>
                 <Link to="/packages" className="btn-line group">
-                  All {heroPackages.length} packages
+                  {L.allPackagesBtn.replace("{count}", String(heroPackages.length))}
                   <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Reveal>
@@ -470,7 +479,7 @@ export default function Home() {
               <SectionHead kicker={H("programs").kicker} title={accent(H("programs").title, "text-flame")} desc={H("programs").sub} />
               <Reveal delay={150}>
                 <Link to="/packages?view=custom" className="btn-line group border-flame/50 hover:border-flame hover:text-flame">
-                  Request a custom quote
+                  {L.customQuoteBtn}
                   <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Reveal>
