@@ -1,0 +1,63 @@
+/* UI preferences: theme + currency (own module to avoid import cycles) */
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+
+export type Currency = "USD" | "NPR";
+export type Theme = "dark" | "light";
+
+export const USD_TO_NPR = 133.4;
+
+interface UICtx {
+  theme: Theme;
+  toggleTheme: () => void;
+  currency: Currency;
+  setCurrency: (c: Currency) => void;
+  money: (n: number) => string;
+}
+
+const UI = createContext<UICtx>({
+  theme: "dark",
+  toggleTheme: () => {},
+  currency: "USD",
+  setCurrency: () => {},
+  money: (n) => "$" + n.toLocaleString("en-US"),
+});
+export const useUI = () => useContext(UI);
+
+export function UIProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(() => {
+    try { return localStorage.getItem("paila_theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
+  });
+  const [currency, setCurrencyState] = useState<Currency>(() => {
+    try { return localStorage.getItem("paila_currency") === "NPR" ? "NPR" : "USD"; } catch { return "USD"; }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("light", theme === "light");
+    try { localStorage.setItem("paila_theme", theme); } catch { /* ignore */ }
+  }, [theme]);
+
+  useEffect(() => {
+    try { localStorage.setItem("paila_currency", currency); } catch { /* ignore */ }
+  }, [currency]);
+
+  const money = useCallback(
+    (n: number) => {
+      if (currency === "NPR") {
+        const npr = Math.round((n * USD_TO_NPR) / 10) * 10;
+        return "\u0930\u0942 " + npr.toLocaleString("en-IN");
+      }
+      return "$" + Number(n || 0).toLocaleString("en-US");
+    },
+    [currency]
+  );
+
+  const value: UICtx = {
+    theme,
+    toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+    currency,
+    setCurrency: setCurrencyState,
+    money,
+  };
+
+  return <UI.Provider value={value}>{children}</UI.Provider>;
+}
