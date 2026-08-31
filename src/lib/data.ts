@@ -15,7 +15,19 @@ export interface Testimonial { q: string; n: string; c: string; r: number }
 export interface PageIntro { kicker: string; title: string; sub: string }
 export interface ValueItem { icon: string; title: string; desc: string }
 export interface Milestone { y: string; t: string; d: string }
-export interface TeamMember { n: string; r: string; b: string; c: string }
+export interface MemberSocial { icon: string; url: string }
+/** Icons allowed for crew social links (rendered from the site icon set). */
+export const SOCIAL_ICONS = ["facebook", "instagram", "youtube", "whatsapp", "globe", "mail"];
+export interface TeamMember {
+  n: string;
+  r: string;
+  b: string;
+  c: string;
+  /** Portrait photo URL — falls back to the coloured initials mark. */
+  photo?: string;
+  /** Crew social links (facebook, instagram, youtube, whatsapp, globe, mail). */
+  socials?: MemberSocial[];
+}
 
 export interface Package {
   id: number;
@@ -118,6 +130,11 @@ export interface AboutContent {
   storyImage: string;
   storyTitle: string;
   storyParagraphs: string[];
+  mvKicker?: string;
+  missionTitle?: string;
+  missionText?: string;
+  visionTitle?: string;
+  visionText?: string;
   valuesKicker?: string;
   valuesTitle: string;
   values: ValueItem[];
@@ -199,6 +216,11 @@ export const DEFAULT_ABOUT: AboutContent = {
     "Today the team counts 23 guides, 40 porters and one very opinionated office dog named Dhal. We run fixed departures and fully private treks across Everest, Annapurna, Langtang, Mustang and the Terai lowlands — and we still answer our own rescue phone at 3 a.m.",
     "What hasn't changed: the founder still leads two departures a year, and every client file still ends with a hand-written note about what we'd do better next time.",
   ],
+  mvKicker: "Mission & Vision",
+  missionTitle: "Our mission",
+  missionText: "Every traveller who walks into our Chabahil desk leaves with a trek matched to their legs, their budget and their dreams — led by people born on the trail, priced without tricks, and watched over from the first step to the farewell momo.",
+  visionTitle: "Our vision",
+  visionText: "A Nepal where the people who carry the mountains' stories — guides, porters and teahouse families — earn the fairest share of every trek, and where no summit is ever worth more than the people walking toward it.",
   valuesKicker: "What we won't compromise",
   valuesTitle: "Four lines we ::never cross.",
   values: [
@@ -219,10 +241,13 @@ export const DEFAULT_ABOUT: AboutContent = {
   teamKicker: "The crew",
   teamTitle: "Faces you'll know ::by day two.",
   team: [
-    { n: "Pemba Nuru Sherpa", r: "Founder · Lead Trekking Guide", b: "Khumbu-born. 41 Everest-region crossings, zero turning-back regrets (almost).", c: "#E8A63C" },
-    { n: "Sunita Gurung", r: "Operations & Permits", b: "The reason your TIMS card is laminated before you wake up.", c: "#C8452C" },
+    { n: "Pemba Nuru Sherpa", r: "Founder · Lead Trekking Guide", b: "Khumbu-born. 41 Everest-region crossings, zero turning-back regrets (almost).", c: "#E8A63C",
+      socials: [{ icon: "instagram", url: "https://instagram.com/pailanepal" }, { icon: "youtube", url: "https://youtube.com/@pailanepal" }] },
+    { n: "Sunita Gurung", r: "Operations & Permits", b: "The reason your TIMS card is laminated before you wake up.", c: "#C8452C",
+      socials: [{ icon: "facebook", url: "https://facebook.com/pailanepal" }] },
     { n: "Rajan Maharjan", r: "Safari & Culture Lead", b: "Knows every gharial on the Rapti by temperament, if not by name.", c: "#4C7C59" },
-    { n: "Dawa Tamang", r: "Rescue Desk · 24/7", b: "Sleeps with the satellite phone. Has coordinated 14 heli evacuations.", c: "#8FB8C9" },
+    { n: "Dawa Tamang", r: "Rescue Desk · 24/7", b: "Sleeps with the satellite phone. Has coordinated 14 heli evacuations.", c: "#8FB8C9",
+      socials: [{ icon: "whatsapp", url: "https://wa.me/9779801234567" }] },
   ],
 };
 

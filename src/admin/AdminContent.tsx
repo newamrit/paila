@@ -9,7 +9,7 @@ import {
   DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, DEFAULT_FAQS,
   DEFAULT_FOOTER_BLURB, DEFAULT_FOOTER_CREDIT, DEFAULT_CTA_LABEL, DEFAULT_MAP_EMBED, toMapEmbed,
   DEFAULT_STAMP_TEXT, resolveStampText,
-  DEFAULT_LABELS,
+  DEFAULT_LABELS, SOCIAL_ICONS,
 } from "../lib/data";
 import type {
   Settings, AboutContent, ContactContent, PageIntros, Testimonial, HomeHeadings, Faq,
@@ -102,6 +102,34 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
       {!hint && <div className="mb-5" />}
       {children}
     </div>
+  );
+}
+
+/** Tiny upload button that pushes an image through the logo uploader and returns its URL. */
+function UploadBtn({ onDone, label = "Upload" }: { onDone: (url: string) => void; label?: string }) {
+  const [busy, setBusy] = useState(false);
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast("Please choose an image file (PNG, JPG, SVG or WebP).", "err"); return; }
+    if (file.size > 1.5 * 1024 * 1024) { toast("Keep it under 1.5 MB.", "err"); return; }
+    setBusy(true);
+    try {
+      const url = await uploadLogo(file);
+      onDone(url);
+      toast("Image ready — hit “Save changes” to publish.", "ok");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Upload failed.", "err");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <label className={`btn-line py-2 text-sm cursor-pointer shrink-0 ${busy ? "opacity-60 pointer-events-none" : ""}`}>
+      {busy ? <Spinner className="w-4 h-4" /> : <Icon name="image" className="w-4 h-4" />} {busy ? "Uploading…" : label}
+      <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" className="hidden" onChange={onFile} disabled={busy} />
+    </label>
   );
 }
 
@@ -352,6 +380,27 @@ export default function AdminContent() {
             </div>
           </Card>
 
+          <Card title="Mission & Vision" hint="Two statements joined by a dotted trail on the About page. Use :: in the section title for the saffron accent.">
+            <label className="block mb-4"><span className="label-dark">Section kicker</span>
+              <input className="input-dark" value={about.mvKicker || "Mission & Vision"} onChange={(e) => setAbout({ mvKicker: e.target.value })} /></label>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-md bg-pine2 border border-saffron/40">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-saffron mb-3 flex items-center gap-2"><Icon name="compass" className="w-4 h-4" /> Mission</p>
+                <label className="block"><span className="label-dark">Heading</span>
+                  <input className="input-dark" value={about.missionTitle || ""} onChange={(e) => setAbout({ missionTitle: e.target.value })} /></label>
+                <label className="block mt-3"><span className="label-dark">Statement</span>
+                  <textarea rows={5} className="input-dark resize-y" value={about.missionText || ""} onChange={(e) => setAbout({ missionText: e.target.value })} /></label>
+              </div>
+              <div className="p-4 rounded-md bg-pine2 border border-glacier/40">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-glacier mb-3 flex items-center gap-2"><Icon name="mountain" className="w-4 h-4" /> Vision</p>
+                <label className="block"><span className="label-dark">Heading</span>
+                  <input className="input-dark" value={about.visionTitle || ""} onChange={(e) => setAbout({ visionTitle: e.target.value })} /></label>
+                <label className="block mt-3"><span className="label-dark">Statement</span>
+                  <textarea rows={5} className="input-dark resize-y" value={about.visionText || ""} onChange={(e) => setAbout({ visionText: e.target.value })} /></label>
+              </div>
+            </div>
+          </Card>
+
           <Card title="Values" hint="The “what we won't compromise” cards.">
             <label className="block mb-4"><span className="label-dark">Section kicker</span>
               <input className="input-dark" value={about.valuesKicker || ""} onChange={(e) => setAbout({ valuesKicker: e.target.value })} /></label>
@@ -431,6 +480,53 @@ export default function AdminContent() {
                   </div>
                   <input className="input-dark py-2.5" placeholder="Short bio" value={m.b}
                     onChange={(e) => setTeam(about.team.map((x, k) => (k === i ? { ...x, b: e.target.value } : x)))} />
+
+                  {/* photo */}
+                  <div className="flex items-center gap-3">
+                    <span className="relative w-12 h-12 shrink-0 rounded-full overflow-hidden border-2" style={{ borderColor: m.c }}>
+                      {m.photo ? (
+                        <img src={m.photo} alt="" className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="w-full h-full flex items-center justify-center font-display font-bold text-sm text-coal" style={{ background: m.c }}>
+                          {(m.n || "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                    </span>
+                    <input className="input-dark py-2.5 font-mono text-xs flex-1" placeholder="Photo URL (or upload) — leave empty for initials" value={m.photo || ""}
+                      onChange={(e) => setTeam(about.team.map((x, k) => (k === i ? { ...x, photo: e.target.value } : x)))} />
+                    <UploadBtn label="Photo" onDone={(url) => setTeam(about.team.map((x, k) => (k === i ? { ...x, photo: url } : x)))} />
+                  </div>
+
+                  {/* socials */}
+                  <div className="rounded-md bg-ink/40 border border-line/60 p-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-fog">Social links</span>
+                      <button onClick={() => setTeam(about.team.map((x, k) => (k === i ? { ...x, socials: [...(x.socials || []), { icon: "instagram", url: "" }] } : x)))}
+                        className="font-mono text-[10px] uppercase tracking-[0.14em] text-saffron hover:text-snow flex items-center gap-1 transition-colors cursor-pointer">
+                        <Icon name="plus" className="w-3 h-3" /> Add
+                      </button>
+                    </div>
+                    {(m.socials || []).length === 0 ? (
+                      <p className="text-[11px] text-fog/70">No social links yet.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {(m.socials || []).map((s, j) => (
+                          <div key={j} className="flex gap-2 items-center">
+                            <select className="input-dark py-2 w-32 cursor-pointer" value={SOCIAL_ICONS.includes(s.icon) ? s.icon : "globe"}
+                              onChange={(e) => setTeam(about.team.map((x, k) => (k === i ? { ...x, socials: (x.socials || []).map((y, z) => (z === j ? { ...y, icon: e.target.value } : y)) } : x)))}>
+                              {SOCIAL_ICONS.map((ic) => <option key={ic} value={ic}>{ic}</option>)}
+                            </select>
+                            <input className="input-dark py-2 font-mono text-xs flex-1" placeholder="https://…" value={s.url}
+                              onChange={(e) => setTeam(about.team.map((x, k) => (k === i ? { ...x, socials: (x.socials || []).map((y, z) => (z === j ? { ...y, url: e.target.value } : y)) } : x)))} />
+                            <button onClick={() => setTeam(about.team.map((x, k) => (k === i ? { ...x, socials: (x.socials || []).filter((_, z) => z !== j) } : x)))}
+                              className="w-9 h-9 shrink-0 rounded-md border border-line text-fog hover:text-flame hover:border-flame flex items-center justify-center transition-colors cursor-pointer" aria-label="Remove link">
+                              <Icon name="trash" className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
               <button onClick={() => setTeam([...about.team, { n: "", r: "", b: "", c: TEAM_COLORS[0] }])}

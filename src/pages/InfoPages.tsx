@@ -4,7 +4,7 @@ import { useSite } from "../App";
 import { Icon } from "../components/Icons";
 import type { IconName } from "../components/Icons";
 import { PageHero, Reveal, SectionHead, Spinner, accent, toast } from "../components/shared";
-import { createBooking, toMapEmbed, DEFAULT_ABOUT, DEFAULT_CONTACT } from "../lib/data";
+import { createBooking, toMapEmbed, DEFAULT_ABOUT, DEFAULT_CONTACT, SOCIAL_ICONS } from "../lib/data";
 import type { AboutContent, ContactContent } from "../lib/data";
 
 /* ================= ABOUT ================= */
@@ -38,6 +38,39 @@ export function AboutPage() {
           </Reveal>
         </div>
       </section>
+
+      {/* mission & vision — a short trail between two cairns */}
+      {(a.missionText || a.visionText) && (
+        <section className="container-x py-20 md:py-24">
+          <SectionHead kicker={a.mvKicker || "Mission & Vision"} title={accent("Why we lace up ::every morning.")} />
+          <div className="relative mt-14 ml-7 md:ml-9">
+            {/* the dotted trail joining mission to vision */}
+            <span className="absolute left-0 top-10 bottom-10 border-l border-dashed border-line" aria-hidden="true" />
+            {([
+              { icon: "compass" as const, title: a.missionTitle || "Our mission", text: a.missionText || "", accentCls: "text-saffron", ring: "border-saffron/60", glow: "bg-saffron/12" },
+              { icon: "mountain" as const, title: a.visionTitle || "Our vision", text: a.visionText || "", accentCls: "text-glacier", ring: "border-glacier/60", glow: "bg-glacier/12" },
+            ]).filter((b) => b.text).map((b, i) => (
+              <Reveal key={b.title} delay={i * 140}>
+                <div className="relative grid md:grid-cols-[120px_1fr] gap-6 md:gap-10 items-start pb-14 last:pb-0 group">
+                  {/* cairn stamp on the trail */}
+                  <span className={`relative -left-7 md:-left-9 w-14 h-14 md:w-[72px] md:h-[72px] rounded-full bg-pine border ${b.ring} flex items-center justify-center ${b.accentCls} shadow-lg shadow-ink/40`}>
+                    <span className={`absolute inset-0 rounded-full ${b.glow} blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+                    <Icon name={b.icon} className="relative w-6 h-6 md:w-7 md:h-7 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-6" />
+                  </span>
+                  <div className="pt-1">
+                    <p className={`font-mono text-[11px] uppercase tracking-[0.28em] ${b.accentCls}`}>
+                      {String(i + 1).padStart(2, "0")} · {b.title}
+                    </p>
+                    <p className="display text-2xl md:text-[1.9rem] leading-[1.25] text-snow mt-3 max-w-3xl group-hover:translate-x-1 transition-transform duration-500">
+                      {b.text}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* values */}
       <section className="bg-pine border-y border-line py-20 md:py-24">
@@ -82,14 +115,30 @@ export function AboutPage() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
           {a.team.map((m, i) => (
             <Reveal key={i} delay={i * 100}>
-              <div className="card-dark p-6 text-center hover:-translate-y-1.5 hover:border-saffron/50 transition-all duration-500 group">
-                <span className="mx-auto w-20 h-20 rounded-full flex items-center justify-center font-display font-bold text-2xl text-coal group-hover:scale-110 transition-transform duration-500"
-                  style={{ background: m.c }}>
-                  {m.n.split(" ").map((w) => w[0]).join("").slice(0, 2)}
-                </span>
+              <div className="card-dark p-6 text-center hover:-translate-y-1.5 hover:border-saffron/50 transition-all duration-500 group h-full flex flex-col">
+                {m.photo ? (
+                  <span className="relative mx-auto w-24 h-24 rounded-full overflow-hidden border-2 group-hover:scale-105 transition-transform duration-500" style={{ borderColor: m.c }}>
+                    <img src={m.photo} alt={m.n} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  </span>
+                ) : (
+                  <span className="mx-auto w-24 h-24 rounded-full flex items-center justify-center font-display font-bold text-2xl text-coal group-hover:scale-105 transition-transform duration-500"
+                    style={{ background: m.c }}>
+                    {m.n.split(" ").map((w) => w[0]).join("").slice(0, 2)}
+                  </span>
+                )}
                 <h3 className="font-display font-bold text-lg text-snow mt-5">{m.n}</h3>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-saffron mt-1">{m.r}</p>
-                <p className="mt-3 text-sm text-fog leading-relaxed">{m.b}</p>
+                <p className="mt-3 text-sm text-fog leading-relaxed flex-1">{m.b}</p>
+                {m.socials && m.socials.length > 0 && (
+                  <div className="flex justify-center gap-2 mt-4 pt-4 border-t border-line/60">
+                    {m.socials.filter((s) => s.url).map((s, k) => (
+                      <a key={k} href={s.url} target="_blank" rel="noreferrer" aria-label={`${m.n} — ${s.icon}`} title={s.icon}
+                        className="w-8 h-8 rounded-md border border-line flex items-center justify-center text-fog hover:text-coal hover:bg-saffron hover:border-saffron hover:-translate-y-1 transition-all duration-300">
+                        <Icon name={(SOCIAL_ICONS.includes(s.icon) ? s.icon : "globe") as "globe"} className="w-4 h-4" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             </Reveal>
           ))}
