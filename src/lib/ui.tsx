@@ -1,10 +1,9 @@
 /* UI preferences: theme + currency (own module to avoid import cycles) */
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { USD_TO_NPR } from "./data";
 
 export type Currency = "USD" | "NPR";
 export type Theme = "dark" | "light";
-
-export const USD_TO_NPR = 133.4;
 
 interface UICtx {
   theme: Theme;
@@ -19,7 +18,7 @@ const UI = createContext<UICtx>({
   toggleTheme: () => {},
   currency: "USD",
   setCurrency: () => {},
-  money: (n) => "$" + n.toLocaleString("en-US"),
+  money: (n) => "$" + Number(n || 0).toLocaleString("en-US"),
 });
 export const useUI = () => useContext(UI);
 
@@ -43,7 +42,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   const money = useCallback(
     (n: number) => {
       if (currency === "NPR") {
-        const npr = Math.round((n * USD_TO_NPR) / 10) * 10;
+        const npr = Math.round((Number(n || 0) * USD_TO_NPR) / 10) * 10;
         return "\u0930\u0942 " + npr.toLocaleString("en-IN");
       }
       return "$" + Number(n || 0).toLocaleString("en-US");
