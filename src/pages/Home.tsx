@@ -7,7 +7,7 @@ import { PrayerFlags, Marquee } from "../components/Nav";
 import { Reveal, SectionHead, CountUp, PackageCard, BlogCard, accent } from "../components/shared";
 import {
   fetchBlogs, IMG, DEFAULT_SECTIONS, DEFAULT_FAQS, DEFAULT_TESTIMONIALS, DEFAULT_CTA,
-  DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, pkgCustom,
+  DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, pkgCustom, resolveStampText,
 } from "../lib/data";
 import type { Blog, Package, Faq, Testimonial, PageIntro, HomeHeadings } from "../lib/data";
 
@@ -359,7 +359,7 @@ function WhyPaila() {
                   <circle cx="100" cy="100" r="62" fill="none" stroke="var(--t-saffron)" strokeWidth="1" strokeDasharray="3 4" opacity="0.8" />
                   <text fontFamily="Spline Sans Mono, monospace" fontSize="11.5" letterSpacing="2.5" fill="var(--t-fog)">
                     <textPath href="#stampCircle">
-                      {`${(settings.siteName || "Paila Nepal").toUpperCase()} · EST. ${estYear} · CHABAHIL · KATHMANDU · `}
+                      {resolveStampText(settings) + " "}
                     </textPath>
                   </text>
                 </svg>

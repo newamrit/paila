@@ -163,6 +163,11 @@ export interface Settings {
   whyPoints: WhyPoint[];
   logoUrl?: string;
   stampLogo?: string;
+  /**
+   * Circular text around the rotating stamp on the Why-choose-us block.
+   * Tokens: {name} → site name, {year} → founding year (computed from years in business).
+   */
+  stampText?: string;
   tickerText: string;
   sections: VisibilityFlags;
   faqs?: Faq[];
@@ -325,6 +330,17 @@ export const DEFAULT_FAQS: Faq[] = [
 export const DEFAULT_FOOTER_BLURB = "Government-licensed trekking & tour agency walking travellers through Nepal since 2012. One honest paila at a time.";
 export const DEFAULT_FOOTER_CREDIT = "Made with ♥ in Chabahil, Kathmandu · 5,364 m above sea-level dreams";
 export const DEFAULT_CTA_LABEL = "Book a Trip";
+/** Stamp ring text. {name} and {year} are replaced at render time. */
+export const DEFAULT_STAMP_TEXT = "{name} · EST. {year} · CHABAHIL · KATHMANDU ·";
+
+/** Resolve stamp text tokens against live settings. */
+export function resolveStampText(settings: Pick<Settings, "stampText" | "siteName" | "years">): string {
+  const estYear = new Date().getFullYear() - (settings.years || 12);
+  const raw = (settings.stampText ?? DEFAULT_STAMP_TEXT).trim();
+  return (raw || DEFAULT_STAMP_TEXT)
+    .replace(/\{name\}/g, (settings.siteName || "Paila Nepal").toUpperCase())
+    .replace(/\{year\}/g, String(estYear));
+}
 
 /** Packages without an explicit region are domestic (within Nepal). */
 export const pkgRegion = (p: { region?: "Domestic" | "International" }): "Domestic" | "International" =>

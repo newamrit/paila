@@ -8,6 +8,7 @@ import {
   DEFAULT_ABOUT, DEFAULT_CONTACT, DEFAULT_INTROS, DEFAULT_TESTIMONIALS, DEFAULT_CTA,
   DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, DEFAULT_FAQS,
   DEFAULT_FOOTER_BLURB, DEFAULT_FOOTER_CREDIT, DEFAULT_CTA_LABEL, DEFAULT_MAP_EMBED, toMapEmbed,
+  DEFAULT_STAMP_TEXT, resolveStampText,
 } from "../lib/data";
 import type {
   Settings, AboutContent, ContactContent, PageIntros, Testimonial, HomeHeadings, Faq,
@@ -44,6 +45,65 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
       {hint && <p className="mt-1.5 mb-5 text-[12px] text-fog leading-relaxed">{hint}</p>}
       {!hint && <div className="mb-5" />}
       {children}
+    </div>
+  );
+}
+
+/** Ring-text editor for the rotating stamp, with a live spinning preview. */
+function StampTextEditor({ settings, onChange }: { settings: Settings; onChange: (v: string) => void }) {
+  const value = settings.stampText ?? "";
+  const resolved = resolveStampText({ ...settings, stampText: value || DEFAULT_STAMP_TEXT });
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      {/* live preview — an actual spinning ring */}
+      <div className="relative w-36 h-36 shrink-0">
+        <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full spin-slow" aria-hidden="true">
+          <defs>
+            <path id="stampPreviewCircle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
+          </defs>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="var(--t-line)" strokeWidth="1.5" />
+          <circle cx="100" cy="100" r="56" fill="none" stroke="var(--t-saffron)" strokeWidth="1" strokeDasharray="3 4" opacity="0.8" />
+          <text fontFamily="Spline Sans Mono, monospace" fontSize="11" letterSpacing="2.2" fill="var(--t-fog)">
+            <textPath href="#stampPreviewCircle">{resolved + " "}</textPath>
+          </text>
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          {settings.stampLogo || settings.logoUrl ? (
+            <img src={(settings.stampLogo || settings.logoUrl) as string} alt="" className="w-16 h-16 object-contain rounded-full" />
+          ) : (
+            <svg viewBox="0 0 64 64" className="w-16 h-16" aria-hidden="true">
+              <path d="M8 50 26 18l10 17 8-12 12 27Z" fill="none" stroke="var(--t-saffron)" strokeWidth="2.5" strokeLinejoin="round" />
+              <circle cx="46" cy="16" r="6" fill="var(--t-saffron)" />
+            </svg>
+          )}
+        </div>
+      </div>
+
+      <div className="flex-1 min-w-[260px] space-y-3">
+        <label className="block">
+          <span className="label-dark">Ring text</span>
+          <input
+            className="input-dark font-mono text-xs"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={DEFAULT_STAMP_TEXT}
+          />
+        </label>
+        <p className="text-[12px] text-fog leading-relaxed">
+          Leave empty to use the default. Tokens keep it truthful automatically:{" "}
+          <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-pine2 border border-line text-saffron">{"{name}"}</code> inserts the site name,{" "}
+          <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-pine2 border border-line text-saffron">{"{year}"}</code> inserts the founding year
+          (computed from “years in business” under Settings → Trust numbers).
+        </p>
+        {value && (
+          <button
+            onClick={() => { onChange(""); toast("Stamp text reset to the default — save to publish.", "info"); }}
+            className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e88b76] hover:underline cursor-pointer"
+          >
+            Reset to default
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -365,8 +425,12 @@ export default function AdminContent() {
       {/* ============ HOMEPAGE ============ */}
       {tab === "home" && (
         <div className="space-y-6">
-          <Card title="Stamp emblem — Why choose us" hint="The mark inside the rotating registration stamp. A square or circular logo works best.">
-            <StampEmblemCard value={s.stampLogo || ""} fallback={s.logoUrl || ""} onChange={(url) => patch({ stampLogo: url })} />
+          <Card title="Rotating stamp — Why choose us" hint="The registration stamp on the Why-choose-us block: edit the circular text and the centre emblem. Changes preview live as you type.">
+            <StampTextEditor settings={s} onChange={(v) => patch({ stampText: v })} />
+            <div className="mt-6 pt-5 border-t border-line/60">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-fog mb-3">Centre emblem</p>
+              <StampEmblemCard value={s.stampLogo || ""} fallback={s.logoUrl || ""} onChange={(url) => patch({ stampLogo: url })} />
+            </div>
           </Card>
 
           <Card title="Section headings" hint="Kicker, title and intro line for each homepage block. Use :: in the title to start the saffron accent.">
