@@ -176,6 +176,8 @@ export interface Settings {
   footerBlurb?: string;
   footerCredit?: string;
   ctaLabel?: string;
+  /** Nav, hero, button, stat and footer labels — all editable in the CMS. */
+  labels?: SiteLabels;
   about?: AboutContent;
   contact?: ContactContent;
   pageIntros?: PageIntros;
@@ -330,6 +332,56 @@ export const DEFAULT_FAQS: Faq[] = [
 export const DEFAULT_FOOTER_BLURB = "Government-licensed trekking & tour agency walking travellers through Nepal since 2012. One honest paila at a time.";
 export const DEFAULT_FOOTER_CREDIT = "Made with ♥ in Chabahil, Kathmandu · 5,364 m above sea-level dreams";
 export const DEFAULT_CTA_LABEL = "Book a Trip";
+
+/* ---------------- site-wide labels (header, hero, buttons, stats, footer) ---------------- */
+
+export interface SiteLabels {
+  navHome: string;
+  navPackages: string;
+  navBlogs: string;
+  navAbout: string;
+  navContact: string;
+  heroExploreBtn: string;
+  heroStoryBtn: string;
+  searchPlaceholder: string;
+  searchFindBtn: string;
+  searchEmpty: string;
+  allPackagesBtn: string;
+  askAnythingBtn: string;
+  customQuoteBtn: string;
+  statYears: string;
+  statTravellers: string;
+  statRoutes: string;
+  statSuccess: string;
+  footerExplore: string;
+  footerTrails: string;
+  footerFindUs: string;
+}
+
+export const DEFAULT_LABELS: SiteLabels = {
+  navHome: "Home",
+  navPackages: "Packages",
+  navBlogs: "Blogs",
+  navAbout: "About",
+  navContact: "Contact",
+  heroExploreBtn: "Explore Packages",
+  heroStoryBtn: "Our Story",
+  searchPlaceholder: "Search Everest, safari, Mustang…",
+  searchFindBtn: "Find a trip",
+  searchEmpty: "No trails match — try “trek”, “safari” or a region.",
+  allPackagesBtn: "All {count} packages",
+  askAnythingBtn: "Ask us anything",
+  customQuoteBtn: "Request a custom quote",
+  statYears: "years on the trail",
+  statTravellers: "travellers guided home",
+  statRoutes: "routes & departures",
+  statSuccess: "summit & pass success",
+  footerExplore: "Explore",
+  footerTrails: "Top Trails",
+  footerFindUs: "Find Us",
+};
+
+export const resolveLabels = (l?: Partial<SiteLabels> | null): SiteLabels => ({ ...DEFAULT_LABELS, ...(l || {}) });
 /** Stamp ring text. {name} and {year} are replaced at render time. */
 export const DEFAULT_STAMP_TEXT = "{name} · EST. {year} · CHABAHIL · KATHMANDU ·";
 

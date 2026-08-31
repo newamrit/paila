@@ -7,7 +7,7 @@ import { PrayerFlags, Marquee } from "../components/Nav";
 import { Reveal, SectionHead, CountUp, PackageCard, BlogCard, accent } from "../components/shared";
 import {
   fetchBlogs, IMG, DEFAULT_SECTIONS, DEFAULT_FAQS, DEFAULT_TESTIMONIALS, DEFAULT_CTA,
-  DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, pkgCustom, resolveStampText,
+  DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, pkgCustom, resolveStampText, resolveLabels,
 } from "../lib/data";
 import type { Blog, Package, Faq, Testimonial, PageIntro, HomeHeadings } from "../lib/data";
 
@@ -15,6 +15,7 @@ import type { Blog, Package, Faq, Testimonial, PageIntro, HomeHeadings } from ".
 
 function HeroSlider({ packages }: { packages: Package[] }) {
   const { settings } = useSite();
+  const L = resolveLabels(settings.labels);
   const slides = useMemo(() => packages.slice(0, 3), [packages]);
   const [i, setI] = useState(0);
   const navigate = useNavigate();
