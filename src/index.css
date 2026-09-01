@@ -133,5 +133,12 @@ html.light .grain::after { opacity: .035; }
 @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 .shimmer { background: linear-gradient(100deg, var(--t-pine2) 40%, var(--t-line) 50%, var(--t-pine2) 60%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
 
+/* moving caution tape — maintenance gate */
+@keyframes hazardMove { from { background-position: 0 0; } to { background-position: 56px 0; } }
+.hazard {
+  background: repeating-linear-gradient(-45deg, var(--t-saffron) 0 14px, color-mix(in srgb, var(--t-ink) 85%, var(--t-saffron)) 14px 28px);
+  animation: hazardMove 2.6s linear infinite;
+}
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

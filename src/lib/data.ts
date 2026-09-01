@@ -10,6 +10,28 @@ export type Mode = "live" | "demo";
 export interface ItineraryDay { day: number; title: string; desc: string }
 export interface Departure { date: string; seats: number }
 export interface PermitItem { name: string; note: string }
+/** Site-wide maintenance gate, toggled from the CMS. */
+export interface MaintenanceConfig {
+  enabled: boolean;
+  /** Supports the :: accent convention. */
+  title: string;
+  message: string;
+  /** Show the phone / email / WhatsApp row on the gate screen. */
+  showContact: boolean;
+}
+
+export const DEFAULT_MAINTENANCE: MaintenanceConfig = {
+  enabled: false,
+  title: "The trail is ::temporarily closed.",
+  message:
+    "We're re-pegging the route and reinforcing the ropes — the site is down for scheduled maintenance. Bookings and enquiries are safe and will be answered the moment we're back.",
+  showContact: true,
+};
+
+export function resolveMaintenance(m?: Partial<MaintenanceConfig>): MaintenanceConfig {
+  return { ...DEFAULT_MAINTENANCE, ...(m || {}) };
+}
+
 export interface WhyPoint { icon: string; title: string; desc: string }
 export interface Faq { q: string; a: string }
 export interface Testimonial { q: string; n: string; c: string; r: number }
@@ -194,6 +216,8 @@ export interface Settings {
    * Tokens: {name} → site name, {year} → founding year (computed from years in business).
    */
   stampText?: string;
+  /** Site-wide maintenance gate. Absent/undefined = site live. */
+  maintenance?: Partial<MaintenanceConfig>;
   tickerText: string;
   sections: VisibilityFlags;
   faqs?: Faq[];

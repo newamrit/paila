@@ -7,6 +7,7 @@ import { useSite } from "../App";
 import {
   login, logout, getToken, touchActivity, getIdleMs,
   SESSION_IDLE_LIMIT_MS, SESSION_WARN_MS, SESSION_EXPIRED_EVENT, SESSION_NOTICE_KEY,
+  resolveMaintenance,
 } from "../lib/data";
 
 /* ---------------- session guard (30-min inactivity timeout) ---------------- */
@@ -150,6 +151,11 @@ export function AdminArea() {
               <h1 className="display text-xl text-snow truncate">{title}</h1>
             </div>
             <div className="ml-auto flex items-center gap-3">
+              {resolveMaintenance(settings.maintenance).enabled && (
+                <span className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-flame/60 bg-flame/10 font-mono text-[10px] uppercase tracking-[0.16em] text-flame">
+                  <span className="w-1.5 h-1.5 rounded-full bg-flame pulse-dot" /> Maintenance on
+                </span>
+              )}
               <span className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md border font-mono text-[10px] uppercase tracking-[0.16em] ${mode === "live" ? "border-sage/60 text-[#7fc48f]" : "border-saffron/50 text-saffron"}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${mode === "live" ? "bg-[#7fc48f]" : "bg-saffron"} pulse-dot`} />
                 {mode === "live" ? "Live API" : "Demo mode"}

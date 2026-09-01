@@ -1,11 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, Link } from "react-router-dom";
 import { Icon } from "./components/Icons";
-import { Nav, Footer } from "./components/Nav";
-import { Toaster } from "./components/shared";
+import { Nav, Footer, PrayerFlags } from "./components/Nav";
+import { Toaster, accent } from "./components/shared";
 import { UIProvider } from "./lib/ui";
-import { fetchSettings, fetchPackages, getMode, DEFAULT_SECTIONS, seedSettings } from "./lib/data";
-import type { Settings, Package, Mode, VisibilityFlags } from "./lib/data";
+import { fetchSettings, fetchPackages, getMode, DEFAULT_SECTIONS, seedSettings, resolveMaintenance } from "./lib/data";
+import type { Settings, Package, Mode, VisibilityFlags, MaintenanceConfig } from "./lib/data";
 import Home from "./pages/Home";
 import { PackagesPage, PackageDetailPage } from "./pages/Tours";
 import { BlogsPage, BlogDetailPage } from "./pages/Blogs";
@@ -126,10 +126,77 @@ function WhatsAppBubble() {
   );
 }
 
+/* ---------------- maintenance gate (trail-closed screen) ---------------- */
+
+function MaintenanceScreen({ config, settings }: { config: MaintenanceConfig; settings: Settings }) {
+  const { refresh } = useSite();
+  // poll settings so the gate lifts on its own the moment the CMS flips it off
+  useEffect(() => {
+    const t = setInterval(() => refresh(), 15000);
+    return () => clearInterval(t);
+  }, [refresh]);
+  return (
+    <div className="min-h-screen bg-ink text-snow relative overflow-hidden flex flex-col">
+      <PrayerFlags className="opacity-70" />
+      <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,color-mix(in_srgb,var(--t-saffron)_7%,transparent),transparent_65%)]" aria-hidden="true" />
+      <p className="absolute right-0 top-10 font-display font-bold text-[24vw] md:text-[13rem] leading-none text-outline select-none pointer-events-none" aria-hidden="true">
+        PAILA
+      </p>
+
+      <div className="flex-1 flex items-center justify-center px-5 py-16 relative">
+        <div className="w-full max-w-xl pop-in">
+          <div className="card-dark overflow-hidden shadow-2xl shadow-ink/50 hover:shadow-saffron/10 transition-shadow duration-500">
+            <div className="hazard h-3.5" aria-hidden="true" />
+            <div className="p-8 md:p-10 text-center">
+              <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-flame border border-flame/50 bg-flame/10 rounded-full px-3.5 py-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-flame pulse-dot" /> Trail closed · scheduled maintenance
+              </span>
+              <h1 className="display text-3xl md:text-5xl leading-[1.05] mt-6">{accent(config.title)}</h1>
+              <p className="mt-5 text-[15px] text-fog leading-relaxed">{config.message}</p>
+
+              {config.showContact && (
+                <div className="mt-8 pt-6 border-t border-line/70">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-fog mb-4">Need us meanwhile?</p>
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="btn-line py-2.5 text-sm">
+                      <Icon name="phone" className="w-4 h-4" /> {settings.phone}
+                    </a>
+                    <a href={`mailto:${settings.email}`} className="btn-line py-2.5 text-sm">
+                      <Icon name="mail" className="w-4 h-4" /> {settings.email}
+                    </a>
+                    {settings.whatsapp && (
+                      <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="btn-line py-2.5 text-sm border-sage/60 hover:border-sage">
+                        <Icon name="whatsapp" className="w-4 h-4" /> WhatsApp
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-8 flex items-center justify-center gap-2.5 font-mono text-[11px] text-fog">
+                <span className="w-1.5 h-1.5 rounded-full bg-ok pulse-dot shrink-0" />
+                We'll be back on the trail shortly — this page checks for you.
+              </div>
+            </div>
+            <div className="hazard h-3.5" aria-hidden="true" />
+          </div>
+
+          <div className="mt-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-fog/70">
+            <span>© {new Date().getFullYear()} {settings.siteName}</span>
+            <Link to="/admin/login" className="hover:text-saffron transition-colors">Staff access →</Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- public layout ---------------- */
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   const { settings, packages } = useSite();
+  const maint = resolveMaintenance(settings.maintenance);
+  if (maint.enabled) return <MaintenanceScreen config={maint} settings={settings} />;
   return (
     <div className="min-h-screen flex flex-col">
       <Nav settings={settings} />

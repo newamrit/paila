@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "../components/Icons";
-import { Spinner, toast } from "../components/shared";
+import { Spinner, toast, accent } from "../components/shared";
 import { PageHead } from "./Admin";
 import { useSite } from "../App";
-import { fetchSettings, updateSettings, uploadLogo, demoReset, DEFAULT_SECTIONS, HERO_IMAGE_CHOICES, IMG } from "../lib/data";
-import type { Settings, VisibilityFlags } from "../lib/data";
+import { fetchSettings, updateSettings, uploadLogo, demoReset, DEFAULT_SECTIONS, HERO_IMAGE_CHOICES, IMG, resolveMaintenance, DEFAULT_MAINTENANCE } from "../lib/data";
+import type { Settings, VisibilityFlags, MaintenanceConfig } from "../lib/data";
 
 const WHY_ICONS = ["shield", "users", "heart", "phone", "compass", "globe", "flag", "route", "star", "check"];
 
@@ -149,6 +149,8 @@ export default function AdminSettings() {
 
   const F = (patch: Partial<Settings>) => { setS((cur) => (cur ? { ...cur, ...patch } : cur)); setDirty(true); };
   const sec: VisibilityFlags = { ...DEFAULT_SECTIONS, ...(s?.sections || {}) };
+  const maint: MaintenanceConfig = resolveMaintenance(s?.maintenance);
+  const patchMaint = (p: Partial<MaintenanceConfig>) => { setS((cur) => (cur ? { ...cur, maintenance: { ...maint, ...p } } : cur)); setDirty(true); };
 
   const save = async () => {
     if (!s) return;
@@ -194,6 +196,67 @@ export default function AdminSettings() {
       </PageHead>
 
       <div className="space-y-6">
+        {/* ---- maintenance mode ---- */}
+        <div className={`card-dark overflow-hidden border ${maint.enabled ? "border-flame/60" : "border-line"}`}>
+          <div className="hazard h-2.5" aria-hidden="true" style={{ opacity: maint.enabled ? 1 : 0.25, animationPlayState: maint.enabled ? "running" : "paused" }} />
+          <div className="p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-[240px]">
+                <h3 className="display text-lg text-snow flex items-center gap-3">
+                  <span className={`w-1.5 h-5 rounded-full ${maint.enabled ? "bg-flame" : "bg-saffron"}`} /> Maintenance mode
+                </h3>
+                <p className="mt-1.5 text-sm text-fog leading-relaxed max-w-xl">
+                  Flip the gate down and every public page shows the “trail closed” screen.
+                  <span className="text-snow font-semibold"> The admin CMS stays reachable</span>, so you can switch it back the moment you're done.
+                </p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <span className={`font-mono text-[10px] uppercase tracking-[0.18em] px-2.5 py-1.5 rounded-full border flex items-center gap-1.5 ${maint.enabled ? "text-flame border-flame/60 bg-flame/10" : "text-ok border-sage/50 bg-sage/10"}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${maint.enabled ? "bg-flame" : "bg-ok"} pulse-dot`} />
+                  {maint.enabled ? "Site hidden" : "Site live"}
+                </span>
+                <Switch on={maint.enabled} onChange={(v) => patchMaint({ enabled: v })} label="Toggle maintenance mode" />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 mt-5">
+              <label className="block">
+                <span className="label-dark">Gate headline <span className="normal-case tracking-normal text-fog/60">(use :: for the accent)</span></span>
+                <input className="input-dark" value={maint.title} onChange={(e) => patchMaint({ title: e.target.value })} placeholder={DEFAULT_MAINTENANCE.title} />
+              </label>
+              <div className="flex items-end pb-1">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <Switch on={maint.showContact} onChange={(v) => patchMaint({ showContact: v })} label="Show contact details on the gate" />
+                  <span className="text-sm text-mist">Show phone, email &amp; WhatsApp on the gate</span>
+                </label>
+              </div>
+              <label className="block sm:col-span-2">
+                <span className="label-dark">Gate message</span>
+                <textarea rows={3} className="input-dark resize-y" value={maint.message} onChange={(e) => patchMaint({ message: e.target.value })} placeholder={DEFAULT_MAINTENANCE.message} />
+              </label>
+            </div>
+
+            {/* live mini-preview of the gate */}
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-fog mt-5 mb-2">Visitors will see</p>
+            <div className="rounded-md border border-line bg-ink overflow-hidden">
+              <div className="hazard h-2" aria-hidden="true" />
+              <div className="px-6 py-5 text-center">
+                <span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.26em] text-flame border border-flame/50 bg-flame/10 rounded-full px-3 py-1">
+                  <span className="w-1 h-1 rounded-full bg-flame pulse-dot" /> Trail closed
+                </span>
+                <p className="display text-xl text-snow mt-3">{accent(maint.title || DEFAULT_MAINTENANCE.title)}</p>
+                <p className="text-[12px] text-fog mt-2 max-w-lg mx-auto leading-relaxed line-clamp-2">{maint.message || DEFAULT_MAINTENANCE.message}</p>
+                {maint.showContact && (
+                  <p className="font-mono text-[10px] text-fog mt-3">
+                    ☎ {s.phone} · ✉ {s.email}
+                  </p>
+                )}
+              </div>
+              <div className="hazard h-2" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+
         {/* ---- brand logo ---- */}
         <div className="card-dark p-6 border-saffron/40">
           <h3 className="display text-lg text-snow mb-1 flex items-center gap-3">
