@@ -144,6 +144,7 @@ export default function AdminSettings() {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [favUploading, setFavUploading] = useState(false);
 
   useEffect(() => { fetchSettings().then(setS).catch((e) => toast(e instanceof Error ? e.message : "Load failed", "err")); }, []);
 
@@ -182,6 +183,24 @@ export default function AdminSettings() {
       toast(err instanceof Error ? err.message : "Logo upload failed.", "err");
     } finally {
       setUploading(false);
+    }
+  };
+
+  const onFaviconFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast("Please choose an image file (ICO, PNG or SVG).", "err"); return; }
+    if (file.size > 512 * 1024) { toast("Keep the favicon under 512 KB.", "err"); return; }
+    setFavUploading(true);
+    try {
+      const url = await uploadLogo(file);
+      F({ faviconUrl: url });
+      toast("Favicon ready — hit “Save changes” to publish it.", "ok");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Favicon upload failed.", "err");
+    } finally {
+      setFavUploading(false);
     }
   };
 
@@ -297,6 +316,76 @@ export default function AdminSettings() {
                   Remove logo
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+
+        {/* ---- favicon (browser tab icon) ---- */}
+        <div className="card-dark p-6 border-glacier/40">
+          <h3 className="display text-lg text-snow mb-1 flex items-center gap-3">
+            <span className="w-1.5 h-5 bg-glacier rounded-full" /> Favicon — browser tab icon
+          </h3>
+          <p className="text-sm text-fog leading-relaxed mb-4">
+            The small icon shown in the browser tab and bookmarks. Upload a file or paste a link — it swaps live the moment you save.
+          </p>
+          <div className="flex flex-wrap gap-2 mb-5">
+            {([
+              ["size", "64–128 px · square"],
+              ["format", "ICO, PNG or SVG"],
+              ["background", "solid or transparent — avoid fine detail"],
+              ["weight", "under 512 KB"],
+            ] as const).map(([k, v]) => (
+              <span key={k} className="inline-flex items-center gap-2 font-mono text-[10px] px-2.5 py-1.5 rounded-md bg-pine2 border border-line text-fog">
+                <span className="uppercase tracking-[0.18em] text-glacier/90">{k}</span>
+                <span className="text-mist">{v}</span>
+              </span>
+            ))}
+          </div>
+
+          <div className="grid md:grid-cols-[260px_1fr] gap-6 items-start">
+            {/* browser-tab preview */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-fog mb-2">Tab preview</p>
+              <div className="rounded-t-lg rounded-b-md border border-line bg-ink/40 p-2">
+                <div className="flex items-center gap-1.5 px-2 pt-1 pb-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-flame/70" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-saffron/70" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-ok/70" />
+                </div>
+                <div className="flex items-center gap-2 px-2.5 py-2 rounded-md bg-pine2 border border-line max-w-[210px]">
+                  <img src={(s.faviconUrl || "").trim() || DEFAULT_FAVICON} alt="Favicon preview" className="w-4 h-4 rounded-sm object-contain shrink-0" />
+                  <span className="font-body text-[11px] text-mist truncate">Paila Nepal - Where your Nepal…</span>
+                </div>
+              </div>
+            </div>
+
+            {/* controls */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <label className={`btn-line py-2.5 cursor-pointer ${favUploading ? "opacity-60 pointer-events-none" : ""}`}>
+                  {favUploading ? <Spinner className="w-4 h-4" /> : <Icon name="image" className="w-4 h-4" />}
+                  {favUploading ? "Uploading…" : "Upload favicon"}
+                  <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/x-icon" className="hidden" onChange={onFaviconFile} disabled={favUploading} />
+                </label>
+                {s.faviconUrl && (
+                  <button onClick={() => { F({ faviconUrl: "" }); toast("Favicon removed — save to revert to the brand mark.", "info"); }}
+                    className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e88b76] hover:underline cursor-pointer">
+                    Reset to brand mark
+                  </button>
+                )}
+              </div>
+              <label className="block">
+                <span className="label-dark">…or paste an image link</span>
+                <input
+                  className="input-dark font-mono text-xs"
+                  value={s.faviconUrl || ""}
+                  onChange={(e) => F({ faviconUrl: e.target.value })}
+                  placeholder="https://yourdomain.com/favicon.png"
+                />
+              </label>
+              <p className="text-[11px] text-fog leading-relaxed">
+                Tip: reuse your uploaded logo if it's square — or keep the navy-and-orange brand mark.
+              </p>
             </div>
           </div>
         </div>
