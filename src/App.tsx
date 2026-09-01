@@ -64,6 +64,16 @@ function SiteProvider({ children }: { children: React.ReactNode }) {
     link.href = url;
   }, [settings.faviconUrl]);
 
+  /* remember the brand logo so the next page-load's boot animation can use it.
+     Skip very large base64 payloads (demo mode) to stay within localStorage quota. */
+  useEffect(() => {
+    try {
+      const url = (settings.logoUrl || "").trim();
+      if (url && url.length < 900 * 1024) localStorage.setItem("paila_boot_logo", url);
+      else localStorage.removeItem("paila_boot_logo");
+    } catch { /* storage unavailable — boot falls back to the default mark */ }
+  }, [settings.logoUrl]);
+
   return <Ctx.Provider value={{ settings, packages, mode, loading, refresh: load }}>{children}</Ctx.Provider>;
 }
 
