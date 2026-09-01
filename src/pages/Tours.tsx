@@ -292,7 +292,7 @@ export function PackageDetailPage() {
   }
 
   const intl = pkgRegion(pkg) === "International";
-  const gallery = pkg.gallery || [];
+  const gallery = pkg.gallery && pkg.gallery.length ? pkg.gallery : [pkg.image];
   const stats: { icon: IconName; l: string; v: string }[] = [
     { icon: intl ? "globe" : "mountain", l: "Region", v: intl ? "International tour" : "Domestic · Nepal" },
     { icon: "clock", l: "Duration", v: `${pkg.durationDays} days` },
@@ -345,22 +345,31 @@ export function PackageDetailPage() {
 
       <div className="container-x grid lg:grid-cols-[1.5fr_1fr] gap-10 items-start mt-4">
         <div className="space-y-12 min-w-0">
-          {/* description + highlights */}
+          {/* 01 — details */}
           <Reveal>
-            <SectionTitle n="01" label="The route" />
-            <p className="text-[15px] md:text-base text-mist leading-[1.85]">{pkg.description}</p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              {pkg.highlights.map((h) => (
-                <span key={h} className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-pine border border-line text-sm text-mist hover:border-saffron/60 hover:text-snow transition-colors duration-300">
-                  <Icon name="flag" className="w-3.5 h-3.5 text-saffron" /> {h}
-                </span>
-              ))}
-            </div>
+            <SectionTitle n="01" label="The details" />
+            <p className="text-[15px] md:text-base text-mist leading-[1.85]">{pkg.description || pkg.short}</p>
           </Reveal>
 
-          {/* itinerary */}
+          {/* 02 — highlights */}
           <Reveal>
-            <SectionTitle n="02" label="Day by day" />
+            <SectionTitle n="02" label="Highlights" />
+            {pkg.highlights.length > 0 ? (
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                {pkg.highlights.map((h) => (
+                  <span key={h} className="group flex items-center gap-2 px-3.5 py-2 rounded-md bg-pine border border-line text-sm text-mist hover:border-saffron/60 hover:text-snow hover:-translate-y-0.5 transition-all duration-300">
+                    <Icon name="flag" className="w-3.5 h-3.5 text-saffron transition-transform duration-300 group-hover:-rotate-12" /> {h}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-fog italic">Ask the desk — we'll tell you the three moments this route is worth booking for.</p>
+            )}
+          </Reveal>
+
+          {/* 03 — day by day itinerary */}
+          <Reveal>
+            <SectionTitle n="03" label="Day by day" />
             <div className="mt-6 space-y-2.5">
               {pkg.itinerary.map((d, i) => {
                 const open = openDay === i;
@@ -385,15 +394,15 @@ export function PackageDetailPage() {
             </div>
           </Reveal>
 
-          {/* permits & paperwork */}
-          {pkg.permits && pkg.permits.length > 0 && (
-            <Reveal>
-              <SectionTitle n="03" label="Permits & paperwork" />
-              <p className="mt-4 text-sm text-fog leading-relaxed">
-                Every stamp below is handled by the Chabahil desk before you fly — you carry the papers, we do the queueing.
-              </p>
-              <div className="mt-6 grid sm:grid-cols-2 gap-4">
-                {pkg.permits.map((p, i) => (
+          {/* 04 — permits & paperwork */}
+          <Reveal>
+            <SectionTitle n="04" label="Permits & paperwork" />
+            <p className="mt-4 text-sm text-fog leading-relaxed">
+              Every stamp below is handled by the Chabahil desk before you fly — you carry the papers, we do the queueing.
+            </p>
+            <div className="mt-6 grid sm:grid-cols-2 gap-4">
+              {pkg.permits && pkg.permits.length > 0 ? (
+                pkg.permits.map((p, i) => (
                   <Reveal key={p.name} delay={i * 90}>
                     <div className="group relative border border-dashed border-line rounded-md px-5 py-4 transition-all duration-300 hover:border-saffron hover:-translate-y-1 hover:rotate-[-0.6deg] bg-pine/40">
                       <span className="absolute -top-2.5 left-4 font-mono text-[9px] uppercase tracking-[0.24em] px-2 bg-ink text-fog border border-line rounded-sm group-hover:text-saffron group-hover:border-saffron/60 transition-colors">
@@ -410,35 +419,61 @@ export function PackageDetailPage() {
                       </div>
                     </div>
                   </Reveal>
-                ))}
-              </div>
-            </Reveal>
-          )}
+                ))
+              ) : (
+                <Reveal>
+                  <div className="group relative border border-dashed border-line rounded-md px-5 py-4 transition-all duration-300 hover:border-sage hover:-translate-y-1 bg-pine/40 sm:col-span-2">
+                    <span className="absolute -top-2.5 left-4 font-mono text-[9px] uppercase tracking-[0.24em] px-2 bg-ink text-[#7fc48f] border border-sage/50 rounded-sm">
+                      No permit needed
+                    </span>
+                    <div className="flex items-start gap-3.5">
+                      <span className="w-10 h-10 shrink-0 rounded-md bg-pine2 border border-line flex items-center justify-center text-[#7fc48f] mt-1">
+                        <Icon name="check" className="w-4.5 h-4.5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="display block text-[15px] text-snow leading-tight">No special permits on this route</span>
+                        <span className="block font-mono text-[11px] text-fog mt-1.5">Your passport (6+ months validity) and our paperwork are all you carry. We still check the rules the week you fly.</span>
+                      </span>
+                    </div>
+                  </div>
+                </Reveal>
+              )}
+            </div>
+          </Reveal>
 
-          {/* includes / excludes */}
+          {/* 05 — includes */}
           <Reveal>
-            <SectionTitle n={pkg.permits && pkg.permits.length > 0 ? "04" : "03"} label="What's in the price" />
-            <div className="mt-6 grid sm:grid-cols-2 gap-5">
-              <div className="card-dark p-6">
-                <p className="kicker mb-4">Includes</p>
-                <ul className="space-y-2.5">
-                  {pkg.includes.map((x) => (
-                    <li key={x} className="flex items-start gap-2.5 text-sm text-mist">
-                      <Icon name="check" className="w-4 h-4 text-[#7fc48f] shrink-0 mt-0.5" /> {x}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="card-dark p-6">
-                <p className="kicker mb-4" style={{ color: "var(--t-flame)" }}>Excludes</p>
-                <ul className="space-y-2.5">
-                  {pkg.excludes.map((x) => (
-                    <li key={x} className="flex items-start gap-2.5 text-sm text-mist">
-                      <Icon name="x" className="w-4 h-4 text-flame shrink-0 mt-0.5" /> {x}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <SectionTitle n="05" label="Includes" />
+            <div className="mt-6 card-dark p-6 relative overflow-hidden group">
+              <span className="absolute -right-4 -top-6 display text-[110px] leading-none text-snow/[0.04] pointer-events-none select-none group-hover:text-saffron/10 transition-colors duration-500" aria-hidden="true">✓</span>
+              <ul className="relative grid sm:grid-cols-2 gap-x-8 gap-y-3">
+                {pkg.includes.map((x, i) => (
+                  <li key={x} className="flex items-start gap-2.5 text-sm text-mist">
+                    <span className="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-sage/15 border border-sage/50 flex items-center justify-center">
+                      <Icon name="check" className="w-3 h-3 text-[#7fc48f]" />
+                    </span>
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+
+          {/* 06 — excludes */}
+          <Reveal>
+            <SectionTitle n="06" label="Excludes" />
+            <div className="mt-6 card-dark p-6 relative overflow-hidden group">
+              <span className="absolute -right-4 -top-6 display text-[110px] leading-none text-snow/[0.04] pointer-events-none select-none group-hover:text-flame/10 transition-colors duration-500" aria-hidden="true">✕</span>
+              <ul className="relative grid sm:grid-cols-2 gap-x-8 gap-y-3">
+                {pkg.excludes.map((x, i) => (
+                  <li key={x} className="flex items-start gap-2.5 text-sm text-mist">
+                    <span className="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-flame/15 border border-flame/50 flex items-center justify-center">
+                      <Icon name="x" className="w-3 h-3 text-flame" />
+                    </span>
+                    {x}
+                  </li>
+                ))}
+              </ul>
             </div>
           </Reveal>
         </div>
@@ -451,12 +486,11 @@ export function PackageDetailPage() {
         </div>
       </div>
 
-      {/* field photos */}
-      {gallery.length > 0 && (
-        <section className="container-x mt-24">
+      {/* 07 — field photos */}
+      <section className="container-x mt-24">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionTitle n={pkg.permits && pkg.permits.length > 0 ? "05" : "04"} label="Field photos" />
+              <SectionTitle n="07" label="Field photos" />
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-fog mb-1">
                 {gallery.length} frames · click to enlarge
               </p>
@@ -480,9 +514,8 @@ export function PackageDetailPage() {
             ))}
           </div>
         </section>
-      )}
 
-      <GalleryLightbox images={pkg.gallery || []} index={lightbox} onClose={() => setLightbox(-1)} onNav={setLightbox} title={pkg.title} />
+      <GalleryLightbox images={gallery} index={lightbox} onClose={() => setLightbox(-1)} onNav={setLightbox} title={pkg.title} />
     </div>
   );
 }
