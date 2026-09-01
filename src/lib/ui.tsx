@@ -14,7 +14,7 @@ interface UICtx {
 }
 
 const UI = createContext<UICtx>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
   currency: "USD",
   setCurrency: () => {},
@@ -23,15 +23,16 @@ const UI = createContext<UICtx>({
 export const useUI = () => useContext(UI);
 
 export function UIProvider({ children }: { children: React.ReactNode }) {
+  /* Light is the default; dark only when the visitor explicitly chose it. */
   const [theme, setTheme] = useState<Theme>(() => {
-    try { return localStorage.getItem("paila_theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
+    try { return localStorage.getItem("paila_theme") === "dark" ? "dark" : "light"; } catch { return "light"; }
   });
   const [currency, setCurrencyState] = useState<Currency>(() => {
     try { return localStorage.getItem("paila_currency") === "NPR" ? "NPR" : "USD"; } catch { return "USD"; }
   });
 
   useEffect(() => {
-    document.documentElement.classList.toggle("light", theme === "light");
+    document.documentElement.classList.toggle("dark", theme === "dark");
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme === "light" ? "#e4edeb" : "#0b161d");
     try { localStorage.setItem("paila_theme", theme); } catch { /* ignore */ }

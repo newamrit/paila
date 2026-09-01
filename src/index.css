@@ -23,30 +23,31 @@
   --font-mono: "Spline Sans Mono", ui-monospace, monospace;
 }
 
+/* Light is the default theme; dark mode is applied via the html.dark class. */
 :root {
-  color-scheme: dark;
-  --t-ink: #0b161d; --t-pine: #12242e; --t-pine2: #1b323d; --t-line: #284754;
-  --t-snow: #f1f5f2; --t-mist: #c6d4d0; --t-fog: #8aa3a3;
-  --t-saffron: #f35500; --t-flame: #c8452c; --t-sage: #4c7c59; --t-glacier: #8fb8c9;
-  --t-coal: #0b161d; --t-ok: #7fc48f; --t-bad: #e88b76;
-  --t-brandnavy: #012871;
-  --sky-fill: #162c37; --sky-ridge: #1b323d; --sky-bird: #8fb8c9;
-  --hero-ridge1: #1b323d; --hero-ridge2: #24404d;
-}
-html.light {
   color-scheme: light;
   --t-ink: #e4edeb; --t-pine: #f1f7f6; --t-pine2: #ffffff; --t-line: #bccfc9;
   --t-snow: #10242c; --t-mist: #35505b; --t-fog: #57707a;
   --t-saffron: #c74400; --t-flame: #b23a20; --t-sage: #3c6a4a; --t-glacier: #35687d;
   --t-coal: #f1f5f2; --t-ok: #2e7d43; --t-bad: #b23c24;
+  --t-brandnavy: #012871;
   --sky-fill: #23424d; --sky-ridge: #c3d5d1; --sky-bird: #35687d;
   --hero-ridge1: #c9dbd8; --hero-ridge2: #dae7e4;
+}
+html.dark {
+  color-scheme: dark;
+  --t-ink: #0b161d; --t-pine: #12242e; --t-pine2: #1b323d; --t-line: #284754;
+  --t-snow: #f1f5f2; --t-mist: #c6d4d0; --t-fog: #8aa3a3;
+  --t-saffron: #f35500; --t-flame: #c8452c; --t-sage: #4c7c59; --t-glacier: #8fb8c9;
+  --t-coal: #0b161d; --t-ok: #7fc48f; --t-bad: #e88b76;
+  --sky-fill: #162c37; --sky-ridge: #1b323d; --sky-bird: #8fb8c9;
+  --hero-ridge1: #1b323d; --hero-ridge2: #24404d;
 }
 
 html { scroll-behavior: smooth; }
 body { @apply bg-ink text-snow font-body antialiased; overflow-x: hidden; transition: background-color .45s ease, color .45s ease; }
 /* unlayered safety net — beats any stray boot/inline background pins */
-html.light body { background-color: #e4edeb; color: #10242c; }
+html.dark body { background-color: #0b161d; color: #f1f5f2; }
 ::selection { background: var(--t-saffron); color: #0b161d; }
 :focus-visible { outline: 2px solid var(--t-saffron); outline-offset: 2px; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -55,10 +56,10 @@ html.light body { background-color: #e4edeb; color: #10242c; }
 ::-webkit-scrollbar-thumb:hover { background: var(--t-saffron); }
 
 .grain::after {
-  content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: .05;
+  content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: .035;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-html.light .grain::after { opacity: .035; }
+html.dark .grain::after { opacity: .05; }
 
 @layer components {
   .container-x { @apply mx-auto w-full max-w-[1220px] px-5 md:px-8; }

@@ -7,7 +7,7 @@
     <meta http-equiv="Expires" content="0" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Paila Nepal — government-licensed trekking & tour agency in Chabahil, Kathmandu. Everest, Annapurna, Langtang, Mustang treks, jungle safaris, school & corporate programs." />
-    <meta name="theme-color" content="#0b161d" />
+    <meta name="theme-color" content="#e4edeb" />
     <meta property="og:title" content="Paila Nepal - Where your Nepal Story Begins" />
     <meta property="og:description" content="One honest step at a time. Sherpa-led treks, safaris and custom group programs from Chabahil, Kathmandu." />
     <title>Paila Nepal - Where your Nepal Story Begins</title>
@@ -21,23 +21,24 @@
       <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Spline+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
     </noscript>
     <script>
+      /* Light is the default; only apply dark when the visitor chose it. */
       try {
-        if (localStorage.getItem("paila_theme") === "light") {
-          document.documentElement.classList.add("light");
-          document.documentElement.style.setProperty("--boot-bg", "#e4edeb");
+        if (localStorage.getItem("paila_theme") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.setProperty("--boot-bg", "#0b161d");
         }
       } catch (e) {}
     </script>
     <style>
-      html, body { margin: 0; background: var(--boot-bg, #0b161d); }
-      html.light, html.light body { background: #e4edeb; }
+      html, body { margin: 0; background: var(--boot-bg, #e4edeb); }
+      html.dark, html.dark body { background: #0b161d; }
       @keyframes pbootbob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
       @keyframes pbootslide { 0% { transform: translateX(-120%); } 100% { transform: translateX(440%); } }
     </style>
   </head>
   <body style="margin:0;">
     <div id="root">
-      <div id="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--boot-bg,#0b161d);z-index:9999;">
+      <div id="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--boot-bg,#e4edeb);z-index:9999;">
         <svg width="56" height="56" viewBox="0 0 48 48" style="animation:pbootbob 1.8s ease-in-out infinite;" aria-hidden="true">
           <rect width="48" height="48" rx="10" fill="#012871"/>
           <circle cx="34" cy="13" r="5" fill="#F35500"/>
