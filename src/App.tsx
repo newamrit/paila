@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Routes, Route, useLocation, Link } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { Icon } from "./components/Icons";
 import { Nav, Footer, PrayerFlags } from "./components/Nav";
 import { Toaster, accent } from "./components/shared";
@@ -142,6 +142,10 @@ function MaintenanceScreen({ config, settings }: { config: MaintenanceConfig; se
       <p className="absolute right-0 top-10 font-display font-bold text-[24vw] md:text-[13rem] leading-none text-outline select-none pointer-events-none" aria-hidden="true">
         PAILA
       </p>
+      {/* Nepali brand watermark, left edge — reads bottom-up like a prayer-wheel spine */}
+      <p className="absolute left-1 md:left-5 top-1/2 -translate-y-1/2 font-display font-bold text-[22vw] md:text-[9rem] leading-none text-outline select-none pointer-events-none [writing-mode:vertical-rl] rotate-180" aria-hidden="true">
+        पाइला
+      </p>
 
       <div className="flex-1 flex items-center justify-center px-5 py-16 relative">
         <div className="w-full max-w-xl pop-in">
@@ -181,9 +185,8 @@ function MaintenanceScreen({ config, settings }: { config: MaintenanceConfig; se
             <div className="hazard h-3.5" aria-hidden="true" />
           </div>
 
-          <div className="mt-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-fog/70">
+          <div className="mt-6 flex items-center justify-center font-mono text-[10px] uppercase tracking-[0.2em] text-fog/70">
             <span>© {new Date().getFullYear()} {settings.siteName}</span>
-            <Link to="/admin/login" className="hover:text-saffron transition-colors">Staff access →</Link>
           </div>
         </div>
       </div>
