@@ -1,0 +1,11 @@
+# Paila Nepal — crawl policy
+User-agent: *
+Allow: /
+
+# Keep the admin CMS out of search indexes
+Disallow: /#/admin
+Disallow: /api/
+Disallow: /uploads/
+
+# Sitemap of all public pages
+Sitemap: /sitemap.xml

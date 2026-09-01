@@ -6,12 +6,18 @@ import type { IconName } from "../components/Icons";
 import { PageHero, Reveal, SectionHead, Spinner, accent, toast } from "../components/shared";
 import { createBooking, toMapEmbed, DEFAULT_ABOUT, DEFAULT_CONTACT, SOCIAL_ICONS } from "../lib/data";
 import type { AboutContent, ContactContent } from "../lib/data";
+import { usePageMeta } from "../lib/seo";
 
 /* ================= ABOUT ================= */
 
 export function AboutPage() {
   const { settings } = useSite();
   const a: AboutContent = { ...DEFAULT_ABOUT, ...(settings.about || {}) };
+  usePageMeta({
+    title: "About Paila Nepal — Our Story, Mission & Team",
+    description: "A government-licensed trekking agency from Chabahil, Kathmandu since 2012. Meet the guides, our mission, vision and the philosophy behind every Paila Nepal trip.",
+    path: "about",
+  });
 
   return (
     <div className="pb-24">
@@ -234,6 +240,11 @@ function ZoneSection({ a }: { a: AboutContent }) {
 export function ContactPage() {
   const { settings, packages } = useSite();
   const c: ContactContent = { ...DEFAULT_CONTACT, ...(settings.contact || {}) };
+  usePageMeta({
+    title: "Contact & Booking — Plan Your Nepal Trip",
+    description: "Visit the Paila Nepal desk in Chabahil, Kathmandu or send a note. We reply within one working day with a free, no-pressure itinerary.",
+    path: "contact",
+  });
   const [form, setForm] = useState({ name: "", email: "", subject: "General question", message: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);

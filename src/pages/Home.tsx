@@ -10,6 +10,7 @@ import {
   DEFAULT_HOME_HEADINGS, DEFAULT_MARQUEE_ITEMS, pkgCustom, resolveStampText, resolveLabels,
 } from "../lib/data";
 import type { Blog, Package, Faq, Testimonial, PageIntro, HomeHeadings } from "../lib/data";
+import { usePageMeta } from "../lib/seo";
 
 /* ---------------- hero slider ---------------- */
 
@@ -428,6 +429,11 @@ export default function Home() {
   const { settings, packages, loading } = useSite();
   const sec = { ...DEFAULT_SECTIONS, ...(settings.sections || {}) };
   const L = resolveLabels(settings.labels);
+  usePageMeta({
+    title: "Trekking, Tours & Safaris in Nepal",
+    description: settings.heroSub || undefined,
+    path: "",
+  });
   const [blogs, setBlogs] = useState<Blog[]>([]);
   useEffect(() => { fetchBlogs().then((b) => setBlogs(b)).catch(() => setBlogs([])); }, []);
 

@@ -5,6 +5,7 @@ import { BlogCard, PageHero, Reveal, Spinner, accent } from "../components/share
 import { fetchBlogs, fetchBlogBySlug, fmtDate, DEFAULT_INTROS } from "../lib/data";
 import { useSite } from "../App";
 import type { Blog } from "../lib/data";
+import { usePageMeta } from "../lib/seo";
 
 /* ================= BLOG LIST ================= */
 
@@ -12,6 +13,11 @@ export function BlogsPage() {
   const { settings } = useSite();
   const intro = { ...DEFAULT_INTROS.blogs, ...(settings.pageIntros?.blogs || {}) };
   const [blogs, setBlogs] = useState<Blog[] | null>(null);
+  usePageMeta({
+    title: "Travel Blogs & Trekking Guides",
+    description: "Trail journals from the Paila Nepal desk — packing lists, permit guides, altitude advice and food notes from Everest, Annapurna, Langtang and beyond.",
+    path: "blogs",
+  });
   const [cat, setCat] = useState("All");
   useEffect(() => { fetchBlogs().then(setBlogs).catch(() => setBlogs([])); }, []);
 
@@ -65,6 +71,14 @@ export function BlogDetailPage() {
     fetchBlogBySlug(slug || "").then((b) => { if (live) setBlog(b); });
     return () => { live = false; };
   }, [slug]);
+
+  usePageMeta({
+    title: blog?.title,
+    description: blog?.excerpt || undefined,
+    path: blog ? `blogs/${blog.slug}` : "blogs",
+    image: blog?.image,
+    type: "article",
+  });
 
   useEffect(() => {
     const onScroll = () => {

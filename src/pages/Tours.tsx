@@ -7,6 +7,7 @@ import type { IconName } from "../components/Icons";
 import { PackageCard, PageHero, Reveal, DiffDots, Spinner, accent, toast } from "../components/shared";
 import { fetchPackageBySlug, createBooking, slugify, fmtDate, DEFAULT_INTROS, pkgRegion, pkgCustom } from "../lib/data";
 import type { Package } from "../lib/data";
+import { usePageMeta } from "../lib/seo";
 
 /* ================= PACKAGES LIST ================= */
 
@@ -40,6 +41,11 @@ const matchView = (p: Package, v: View) =>
 export function PackagesPage() {
   const { packages, settings } = useSite();
   const [params] = useSearchParams();
+  usePageMeta({
+    title: "Tour Packages & Trekking Itineraries",
+    description: "Browse every Paila Nepal route — Everest, Annapurna, Langtang, Mustang treks, safaris and custom group programs with prices, durations and fixed departures.",
+    path: "packages",
+  });
   const [view, setView] = useState<View>(() => viewFromParam(params.get("view") ?? params.get("region")));
   const [cat, setCat] = useState(params.get("category") || "All");
   const [q, setQ] = useState("");
@@ -277,6 +283,13 @@ export function PackageDetailPage() {
     fetchPackageBySlug(slug || "").then((p) => { if (live) setPkg(p); });
     return () => { live = false; };
   }, [slug]);
+
+  usePageMeta({
+    title: pkg?.title,
+    description: pkg?.short || undefined,
+    path: pkg ? `packages/${pkg.slug}` : "packages",
+    image: pkg?.image,
+  });
 
   if (pkg === undefined) {
     return <div className="min-h-[70vh] flex items-center justify-center"><Spinner className="w-9 h-9 text-saffron" /></div>;
