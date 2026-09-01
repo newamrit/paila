@@ -43,7 +43,7 @@ export function AboutPage() {
       {(a.missionText || a.visionText || a.philosophyText) && (
         <section className="container-x py-20 md:py-24">
           <SectionHead kicker={a.mvKicker || "Mission, Vision & Philosophy"} title={accent("Why we lace up ::every morning.")} />
-          <div className="relative mt-14 ml-7 md:ml-9">
+          <div className="relative mt-14 ml-7 md:ml-9 space-y-20 md:space-y-28">
             {/* the dotted trail joining the three cairns */}
             <span className="absolute left-0 top-10 bottom-10 border-l border-dashed border-line" aria-hidden="true" />
             {([
@@ -51,12 +51,12 @@ export function AboutPage() {
               { icon: "mountain" as const, title: a.visionTitle || "Our vision", text: a.visionText || "", accentCls: "text-glacier", ring: "border-glacier/60", glow: "bg-glacier/12" },
               { icon: "route" as const, title: a.philosophyTitle || "Our philosophy", text: a.philosophyText || "", accentCls: "text-ok", ring: "border-sage/60", glow: "bg-sage/15" },
             ]).filter((b) => b.text).map((b, i) => (
-              <Reveal key={b.title} delay={i * 140}>
-                {/* trail knot — sits in the gap between cairns, marks each leg of the walk */}
+              <Reveal key={b.title} delay={i * 140} className="relative">
+                {/* trail knot — hangs midway in the gap above this cairn, marking each leg of the walk */}
                 {i > 0 && (
-                  <span className="absolute -left-[7px] md:-left-[9px] -top-9 md:-top-11 w-3.5 h-3.5 rotate-45 border border-line bg-ink" aria-hidden="true" />
+                  <span className="absolute -left-[7px] md:-left-[9px] -top-10 md:-top-14 w-3.5 h-3.5 rotate-45 border border-line bg-ink" aria-hidden="true" />
                 )}
-                <div className="relative grid md:grid-cols-[120px_1fr] gap-6 md:gap-10 items-start pb-24 md:pb-32 last:pb-0 group">
+                <div className="relative grid md:grid-cols-[120px_1fr] gap-6 md:gap-10 items-start group">
                   {/* cairn stamp on the trail */}
                   <span className={`relative -left-7 md:-left-9 w-14 h-14 md:w-[72px] md:h-[72px] rounded-full bg-pine border ${b.ring} flex items-center justify-center ${b.accentCls} shadow-lg shadow-ink/40`}>
                     <span className={`absolute inset-0 rounded-full ${b.glow} blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
