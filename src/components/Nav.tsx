@@ -12,10 +12,10 @@ import type { Settings, VisibilityFlags } from "../lib/data";
 export function LogoMark({ className = "w-9 h-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <rect width="48" height="48" rx="10" fill="#12242E" />
-      <circle cx="34" cy="13" r="5" fill="#E8A63C" />
+      <rect width="48" height="48" rx="10" fill="#012871" />
+      <circle cx="34" cy="13" r="5" fill="#F35500" />
       <path d="M5 38 18 13l8 13.5L32 18l11 20Z" fill="#F1F5F2" />
-      <path d="M18 13l3.6 6-3.6 2.8-3.6-2.8Z" fill="#C8452C" />
+      <path d="M18 13l3.6 6-3.6 2.8-3.6-2.8Z" fill="#F35500" />
       <path d="M24 22.5 26 26.5 24 28.5l-2-2Z" fill="#12242E" opacity=".35" />
     </svg>
   );
@@ -45,7 +45,7 @@ export function Logo({ logoUrl }: { logoUrl?: string }) {
 
 /* ---------------- prayer flags ---------------- */
 
-const FLAG_COLORS = ["#41648F", "#F1F5F2", "#C8452C", "#4C7C59", "#E8A63C"];
+const FLAG_COLORS = ["#012871", "#F1F5F2", "#C8452C", "#4C7C59", "#F35500"];
 
 export function PrayerFlags({ className = "" }: { className?: string }) {
   return (

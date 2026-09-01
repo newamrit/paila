@@ -432,7 +432,7 @@ export default function AdminPackages() {
 
           <div className="sm:col-span-2 flex flex-wrap gap-x-8 gap-y-3 pt-1">
             <label className="flex items-center gap-3 cursor-pointer">
-              <input type="checkbox" checked={form.featured} onChange={(e) => F({ featured: e.target.checked })} className="w-4 h-4 accent-[#e8a63c]" />
+              <input type="checkbox" checked={form.featured} onChange={(e) => F({ featured: e.target.checked })} className="w-4 h-4 accent-[#f35500]" />
               <span className="text-sm text-mist">Featured on homepage</span>
             </label>
             <label className="flex items-center gap-3 cursor-pointer">
@@ -443,7 +443,7 @@ export default function AdminPackages() {
               </span>
             </label>
             <label className="flex items-center gap-3 cursor-pointer">
-              <input type="checkbox" checked={form.active} onChange={(e) => F({ active: e.target.checked })} className="w-4 h-4 accent-[#e8a63c]" />
+              <input type="checkbox" checked={form.active} onChange={(e) => F({ active: e.target.checked })} className="w-4 h-4 accent-[#f35500]" />
               <span className="text-sm text-mist">Visible on website</span>
             </label>
           </div>

@@ -255,7 +255,7 @@ export function PackageCard({ pkg, delay = 0 }: { pkg: Package; delay?: number }
             )}
           </span>
           {pkg.featured && (
-            <span className="absolute top-3 right-3 font-mono text-[10px] uppercase tracking-[0.18em] bg-[#0b161d]/70 text-[#e8a63c] border border-[#e8a63c]/50 px-2.5 py-1 rounded flex items-center gap-1.5">
+            <span className="absolute top-3 right-3 font-mono text-[10px] uppercase tracking-[0.18em] bg-[#0b161d]/70 text-[#f35500] border border-[#f35500]/60 px-2.5 py-1 rounded flex items-center gap-1.5">
               <Icon name="star" className="w-3 h-3" /> Featured
             </span>
           )}

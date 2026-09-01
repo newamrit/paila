@@ -81,7 +81,7 @@ const LABEL_GROUPS: { title: string; fields: { key: keyof SiteLabels; label: str
 ];
 
 const VALUE_ICONS = ["shield", "users", "heart", "phone", "compass", "globe", "flag", "route", "star", "check"];
-const TEAM_COLORS = ["#E8A63C", "#C8452C", "#4C7C59", "#8FB8C9", "#8AA3A3"];
+const TEAM_COLORS = ["#F35500", "#012871", "#C8452C", "#4C7C59", "#8FB8C9"];
 
 const HEADINGS_META: { key: keyof HomeHeadings; label: string }[] = [
   { key: "featured", label: "Featured trails" },

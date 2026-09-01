@@ -61,13 +61,13 @@ function HeroSlider({ packages }: { packages: Package[] }) {
       <div className="container-x relative z-10 pb-36 md:pb-40 pt-40">
         <div className="max-w-3xl">
           <Reveal>
-            <p className="kicker flex items-center gap-3" style={{ color: "#e8a63c" }}>
+            <p className="kicker flex items-center gap-3" style={{ color: "#f35500" }}>
               <span className="w-2 h-2 rounded-full bg-saffron pulse-dot" /> {settings.heroKicker}
             </p>
           </Reveal>
           <h1 className="display text-5xl md:text-7xl leading-[0.98] text-[#f1f5f2] mt-5">
             <span className="hero-line"><span>{titleLines[0]}</span></span>
-            <span className="hero-line"><span style={{ animationDelay: "0.15s" }} className="text-[#e8a63c]">{titleLines[1]}</span></span>
+            <span className="hero-line"><span style={{ animationDelay: "0.15s" }} className="text-[#f35500]">{titleLines[1]}</span></span>
           </h1>
           <Reveal delay={300}>
             <p className="mt-6 text-base md:text-lg text-[#d5e0dc] leading-relaxed max-w-xl">{settings.heroSub}</p>
@@ -77,7 +77,7 @@ function HeroSlider({ packages }: { packages: Package[] }) {
               <Link to="/packages" className="btn-solid text-base px-7 py-4 group">
                 {L.heroExploreBtn} <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <Link to="/about" className="inline-flex items-center gap-2 border border-[#f1f5f2]/40 text-[#f1f5f2] font-display font-semibold rounded-md px-7 py-4 text-base transition-all duration-300 hover:border-[#e8a63c] hover:text-[#e8a63c] hover:-translate-y-0.5">{L.heroStoryBtn}</Link>
+              <Link to="/about" className="inline-flex items-center gap-2 border border-[#f1f5f2]/40 text-[#f1f5f2] font-display font-semibold rounded-md px-7 py-4 text-base transition-all duration-300 hover:border-[#f35500] hover:text-[#f35500] hover:-translate-y-0.5">{L.heroStoryBtn}</Link>
             </div>
           </Reveal>
         </div>
@@ -87,7 +87,7 @@ function HeroSlider({ packages }: { packages: Package[] }) {
         <div className="absolute bottom-8 right-8 z-20 hidden md:flex flex-col items-end gap-3">
           <button
             onClick={() => navigate(`/packages/${slide.slug}`)}
-            className="group flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f1f5f2]/80 hover:text-[#e8a63c] transition-colors cursor-pointer"
+            className="group flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f1f5f2]/80 hover:text-[#f35500] transition-colors cursor-pointer"
           >
             <span className="max-w-[220px] truncate">{slide.title}</span>
             <Icon name="arrowUpRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -95,7 +95,7 @@ function HeroSlider({ packages }: { packages: Package[] }) {
           <div className="flex gap-2">
             {slides.map((_, k) => (
               <button key={k} onClick={() => setI(k)} aria-label={`Slide ${k + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${k === i ? "w-8 bg-[#e8a63c]" : "w-3 bg-[#f1f5f2]/30 hover:bg-[#f1f5f2]/60"}`} />
+                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${k === i ? "w-8 bg-[#f35500]" : "w-3 bg-[#f1f5f2]/30 hover:bg-[#f1f5f2]/60"}`} />
             ))}
           </div>
         </div>
@@ -165,7 +165,7 @@ function AltitudeRuler() {
   const marks = [
     { m: 1400, label: "Kathmandu", color: "#8fb8c9" },
     { m: 3440, label: "Namche", color: "#c6d4d0" },
-    { m: 5364, label: "EBC", color: "#e8a63c", key: true },
+    { m: 5364, label: "EBC", color: "#f35500", key: true },
     { m: 8849, label: "Everest", color: "#c8452c" },
   ];
   const MAX = 9000;
@@ -190,7 +190,7 @@ function AltitudeRuler() {
           return (
             <g key={k}>
               <line x1={major ? 24 : mid ? 28 : 32} x2="39" y1={yy} y2={yy}
-                stroke={major ? "#e8a63c" : "#f1f5f2"} strokeWidth={major ? 1.6 : 1} opacity={major ? 1 : 0.35} />
+                stroke={major ? "#f35500" : "#f1f5f2"} strokeWidth={major ? 1.6 : 1} opacity={major ? 1 : 0.35} />
               {major && m > 0 && (
                 <text x="20" y={yy + 3} textAnchor="end" fontFamily="Spline Sans Mono, monospace" fontSize="8" fill="#c6d4d0" opacity="0.8">
                   {m / 1000}k

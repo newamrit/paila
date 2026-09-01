@@ -159,7 +159,7 @@ export default function AdminBlogs() {
             <input className="input-dark font-mono text-xs" value={BLOG_IMAGES.includes(form.image) ? "" : form.image} onChange={(e) => F({ image: e.target.value || BLOG_IMAGES[0] })} placeholder="https://…" /></label>
           {form.image && <img src={form.image} alt="cover preview" className="sm:col-span-2 h-28 w-full object-cover rounded-md border border-line" />}
           <label className="flex items-center gap-3 cursor-pointer sm:col-span-2">
-            <input type="checkbox" checked={form.published} onChange={(e) => F({ published: e.target.checked })} className="w-4 h-4 accent-[#e8a63c]" />
+            <input type="checkbox" checked={form.published} onChange={(e) => F({ published: e.target.checked })} className="w-4 h-4 accent-[#f35500]" />
             <span className="text-sm text-mist">Published (visible on the website)</span>
           </label>
         </div>

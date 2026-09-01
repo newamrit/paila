@@ -312,7 +312,7 @@ export function PackageDetailPage() {
         <PrayerFlagsMini />
         <div className="container-x relative">
           <Reveal>
-            <Link to="/packages" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f1f5f2]/70 hover:text-[#e8a63c] transition-colors">
+            <Link to="/packages" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f1f5f2]/70 hover:text-[#f35500] transition-colors">
               <Icon name="chevronLeft" className="w-4 h-4" /> All packages
             </Link>
             <div className="flex flex-wrap items-center gap-2 mt-5">
@@ -331,7 +331,7 @@ export function PackageDetailPage() {
             <div className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
               {stats.map((s) => (
                 <span key={s.l} className="flex items-center gap-2.5">
-                  <Icon name={s.icon} className="w-4.5 h-4.5 text-[#e8a63c]" />
+                  <Icon name={s.icon} className="w-4.5 h-4.5 text-[#f35500]" />
                   <span>
                     <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-[#c6d4d0]/70">{s.l}</span>
                     <span className="block font-display font-bold text-[#f1f5f2] text-sm">{s.v}</span>
@@ -576,7 +576,7 @@ function GalleryLightbox({ images, index, onClose, onNav, title }: {
 }
 
 function PrayerFlagsMini() {
-  const colors = ["#41648F", "#F1F5F2", "#C8452C", "#4C7C59", "#E8A63C"];
+  const colors = ["#012871", "#F1F5F2", "#C8452C", "#4C7C59", "#F35500"];
   return (
     <div className="absolute top-24 inset-x-0 opacity-40 overflow-hidden select-none hidden md:block" aria-hidden="true">
       <div className="flex">

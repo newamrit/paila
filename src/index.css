@@ -16,6 +16,7 @@
   --color-coal: var(--t-coal);
   --color-ok: var(--t-ok);
   --color-bad: var(--t-bad);
+  --color-navy: #012871; /* brand navy — constant in both themes */
 
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Spline Sans", ui-sans-serif, system-ui, sans-serif;
@@ -26,8 +27,9 @@
   color-scheme: dark;
   --t-ink: #0b161d; --t-pine: #12242e; --t-pine2: #1b323d; --t-line: #284754;
   --t-snow: #f1f5f2; --t-mist: #c6d4d0; --t-fog: #8aa3a3;
-  --t-saffron: #e8a63c; --t-flame: #c8452c; --t-sage: #4c7c59; --t-glacier: #8fb8c9;
+  --t-saffron: #f35500; --t-flame: #c8452c; --t-sage: #4c7c59; --t-glacier: #8fb8c9;
   --t-coal: #0b161d; --t-ok: #7fc48f; --t-bad: #e88b76;
+  --t-brandnavy: #012871;
   --sky-fill: #162c37; --sky-ridge: #1b323d; --sky-bird: #8fb8c9;
   --hero-ridge1: #1b323d; --hero-ridge2: #24404d;
 }
@@ -35,7 +37,7 @@ html.light {
   color-scheme: light;
   --t-ink: #e4edeb; --t-pine: #f1f7f6; --t-pine2: #ffffff; --t-line: #bccfc9;
   --t-snow: #10242c; --t-mist: #35505b; --t-fog: #57707a;
-  --t-saffron: #a8740a; --t-flame: #b23a20; --t-sage: #3c6a4a; --t-glacier: #35687d;
+  --t-saffron: #c74400; --t-flame: #b23a20; --t-sage: #3c6a4a; --t-glacier: #35687d;
   --t-coal: #f1f5f2; --t-ok: #2e7d43; --t-bad: #b23c24;
   --sky-fill: #23424d; --sky-ridge: #c3d5d1; --sky-bird: #35687d;
   --hero-ridge1: #c9dbd8; --hero-ridge2: #dae7e4;

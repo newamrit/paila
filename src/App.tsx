@@ -227,12 +227,12 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
       return (
         <div style={{ minHeight: "100vh", background: "#0b161d", color: "#f1f5f2", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, fontFamily: "ui-monospace, monospace" }}>
           <div style={{ maxWidth: 620, textAlign: "center" }}>
-            <p style={{ color: "#e8a63c", letterSpacing: "0.3em", fontSize: 11, textTransform: "uppercase" }}>Trail blocked</p>
+            <p style={{ color: "#f35500", letterSpacing: "0.3em", fontSize: 11, textTransform: "uppercase" }}>Trail blocked</p>
             <h1 style={{ fontFamily: "Bricolage Grotesque, sans-serif", fontSize: 34, margin: "12px 0" }}>Something slipped on the scree.</h1>
             <pre style={{ background: "#12242e", border: "1px solid #284754", borderRadius: 8, padding: 16, fontSize: 12, textAlign: "left", overflow: "auto", color: "#e88b76" }}>
               {this.state.error.message}
             </pre>
-            <button onClick={() => window.location.reload()} style={{ marginTop: 18, background: "#e8a63c", color: "#0b161d", border: 0, borderRadius: 6, padding: "10px 22px", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+            <button onClick={() => window.location.reload()} style={{ marginTop: 18, background: "#f35500", color: "#0b161d", border: 0, borderRadius: 6, padding: "10px 22px", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
               Reload the page
             </button>
           </div>
