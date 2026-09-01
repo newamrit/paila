@@ -259,7 +259,7 @@ export function ContactPage() {
         <Reveal delay={140}>
           {sent ? (
             <div className="card-dark p-8 pop-in">
-              <span className="w-14 h-14 rounded-full bg-sage/15 border border-sage/50 flex items-center justify-center text-[#7fc48f]">
+              <span className="w-14 h-14 rounded-full bg-sage/15 border border-sage/50 flex items-center justify-center text-ok">
                 <Icon name="check" className="w-7 h-7" />
               </span>
               <h3 className="display text-2xl text-snow mt-5">Message on its way!</h3>

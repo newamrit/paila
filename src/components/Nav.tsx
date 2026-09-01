@@ -219,7 +219,7 @@ export function Nav({ settings }: { settings: Settings }) {
                       <p className="px-3 pt-2 pb-1.5 font-mono text-[9px] uppercase tracking-[0.26em] text-fog">Browse the collection</p>
                       {([
                         { to: "/packages", icon: "compass" as const, label: "All routes", hint: "Every trail we run", n: counts.all, tone: "text-saffron" },
-                        { to: "/packages?view=domestic", icon: "mountain" as const, label: "Domestic · Nepal", hint: "Treks & tours within Nepal", n: counts.domestic, tone: "text-[#7fc48f]" },
+                        { to: "/packages?view=domestic", icon: "mountain" as const, label: "Domestic · Nepal", hint: "Treks & tours within Nepal", n: counts.domestic, tone: "text-ok" },
                         { to: "/packages?view=international", icon: "globe" as const, label: "International", hint: "Outbound from Kathmandu", n: counts.international, tone: "text-glacier" },
                         { to: "/packages?view=custom", icon: "users" as const, label: "Custom Packages", hint: "Schools, colleges & corporate", n: counts.custom, tone: "text-flame" },
                       ]).map((r) => (

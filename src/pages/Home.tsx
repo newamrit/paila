@@ -51,8 +51,9 @@ function HeroSlider({ packages }: { packages: Package[] }) {
             </div>
           ))
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-transparent" />
+        {/* constant dark scrim — photos stay dark in both themes, so text over them must too */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b161d] via-[#0b161d]/65 to-[#0b161d]/35" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b161d]/85 via-transparent to-transparent" />
       </div>
 
       <PrayerFlags className="absolute top-0 inset-x-0 opacity-60 z-10" />
@@ -60,23 +61,23 @@ function HeroSlider({ packages }: { packages: Package[] }) {
       <div className="container-x relative z-10 pb-36 md:pb-40 pt-40">
         <div className="max-w-3xl">
           <Reveal>
-            <p className="kicker flex items-center gap-3">
+            <p className="kicker flex items-center gap-3" style={{ color: "#e8a63c" }}>
               <span className="w-2 h-2 rounded-full bg-saffron pulse-dot" /> {settings.heroKicker}
             </p>
           </Reveal>
-          <h1 className="display text-5xl md:text-7xl leading-[0.98] text-snow mt-5">
+          <h1 className="display text-5xl md:text-7xl leading-[0.98] text-[#f1f5f2] mt-5">
             <span className="hero-line"><span>{titleLines[0]}</span></span>
-            <span className="hero-line"><span style={{ animationDelay: "0.15s" }} className="text-saffron">{titleLines[1]}</span></span>
+            <span className="hero-line"><span style={{ animationDelay: "0.15s" }} className="text-[#e8a63c]">{titleLines[1]}</span></span>
           </h1>
           <Reveal delay={300}>
-            <p className="mt-6 text-base md:text-lg text-mist leading-relaxed max-w-xl">{settings.heroSub}</p>
+            <p className="mt-6 text-base md:text-lg text-[#d5e0dc] leading-relaxed max-w-xl">{settings.heroSub}</p>
           </Reveal>
           <Reveal delay={450}>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link to="/packages" className="btn-solid text-base px-7 py-4 group">
                 {L.heroExploreBtn} <Icon name="arrowRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <Link to="/about" className="btn-line text-base px-7 py-4">{L.heroStoryBtn}</Link>
+              <Link to="/about" className="inline-flex items-center gap-2 border border-[#f1f5f2]/40 text-[#f1f5f2] font-display font-semibold rounded-md px-7 py-4 text-base transition-all duration-300 hover:border-[#e8a63c] hover:text-[#e8a63c] hover:-translate-y-0.5">{L.heroStoryBtn}</Link>
             </div>
           </Reveal>
         </div>
@@ -86,7 +87,7 @@ function HeroSlider({ packages }: { packages: Package[] }) {
         <div className="absolute bottom-8 right-8 z-20 hidden md:flex flex-col items-end gap-3">
           <button
             onClick={() => navigate(`/packages/${slide.slug}`)}
-            className="group flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-snow/80 hover:text-saffron transition-colors cursor-pointer"
+            className="group flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f1f5f2]/80 hover:text-[#e8a63c] transition-colors cursor-pointer"
           >
             <span className="max-w-[220px] truncate">{slide.title}</span>
             <Icon name="arrowUpRight" className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -94,7 +95,7 @@ function HeroSlider({ packages }: { packages: Package[] }) {
           <div className="flex gap-2">
             {slides.map((_, k) => (
               <button key={k} onClick={() => setI(k)} aria-label={`Slide ${k + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${k === i ? "w-8 bg-saffron" : "w-3 bg-snow/30 hover:bg-snow/60"}`} />
+                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${k === i ? "w-8 bg-[#e8a63c]" : "w-3 bg-[#f1f5f2]/30 hover:bg-[#f1f5f2]/60"}`} />
             ))}
           </div>
         </div>
@@ -160,11 +161,12 @@ function SearchWidget({ packages }: { packages: Package[] }) {
 /* ---------------- altitude ruler ---------------- */
 
 function AltitudeRuler() {
+  // constant colors — the ruler always sits on the dark hero photo
   const marks = [
-    { m: 1400, label: "Kathmandu", color: "var(--t-glacier)" },
-    { m: 3440, label: "Namche", color: "var(--t-mist)" },
-    { m: 5364, label: "EBC", color: "var(--t-saffron)", key: true },
-    { m: 8849, label: "Everest", color: "var(--t-flame)" },
+    { m: 1400, label: "Kathmandu", color: "#8fb8c9" },
+    { m: 3440, label: "Namche", color: "#c6d4d0" },
+    { m: 5364, label: "EBC", color: "#e8a63c", key: true },
+    { m: 8849, label: "Everest", color: "#c8452c" },
   ];
   const MAX = 9000;
   const y = (m: number) => 100 - (m / MAX) * 100;
@@ -188,9 +190,9 @@ function AltitudeRuler() {
           return (
             <g key={k}>
               <line x1={major ? 24 : mid ? 28 : 32} x2="39" y1={yy} y2={yy}
-                stroke={major ? "var(--t-saffron)" : "var(--t-line)"} strokeWidth={major ? 1.6 : 1} opacity={major ? 1 : 0.7} />
+                stroke={major ? "#e8a63c" : "#f1f5f2"} strokeWidth={major ? 1.6 : 1} opacity={major ? 1 : 0.35} />
               {major && m > 0 && (
-                <text x="20" y={yy + 3} textAnchor="end" fontFamily="Spline Sans Mono, monospace" fontSize="8" fill="var(--t-fog)">
+                <text x="20" y={yy + 3} textAnchor="end" fontFamily="Spline Sans Mono, monospace" fontSize="8" fill="#c6d4d0" opacity="0.8">
                   {m / 1000}k
                 </text>
               )}
@@ -200,16 +202,16 @@ function AltitudeRuler() {
       </svg>
       {marks.map((mk, i) => (
         <div key={mk.label} className="absolute right-0 flex items-center gap-2 pop-in" style={{ top: `${y(mk.m)}%`, animationDelay: `${400 + i * 160}ms` }}>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-fog whitespace-nowrap" title={`${mk.label} · ${mk.m.toLocaleString()} m`}>
-            {mk.label} <span className="text-fog/60">{mk.m.toLocaleString()}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#c6d4d0] whitespace-nowrap" title={`${mk.label} · ${mk.m.toLocaleString()} m`}>
+            {mk.label} <span className="text-[#c6d4d0]/60">{mk.m.toLocaleString()}</span>
           </span>
           <span className="relative block w-2 h-2 rounded-full" style={{ background: mk.color }}>
             {mk.key && <span className="absolute inset-0 rounded-full pulse-dot" style={{ background: mk.color }} />}
           </span>
-          <span className="block w-12 border-t border-dashed" style={{ borderColor: "var(--t-line)" }} />
+          <span className="block w-12 border-t border-dashed" style={{ borderColor: "rgba(241,245,242,0.35)" }} />
         </div>
       ))}
-      <p className="absolute -bottom-8 right-0 font-mono text-[9px] uppercase tracking-[0.24em] text-fog/70">Elevation scale</p>
+      <p className="absolute -bottom-8 right-0 font-mono text-[9px] uppercase tracking-[0.24em] text-[#c6d4d0]/70">Elevation scale</p>
     </div>
   );
 }
@@ -573,7 +575,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={150}>
               <div className="mt-8 flex flex-wrap gap-4">
-                <Link to="/contact" className="inline-flex items-center justify-center gap-2 bg-coal text-[#f1f5f2] font-display font-bold rounded-md px-6 py-4 hover:bg-coal/80 transition-colors duration-300 hover:-translate-y-0.5">
+                <Link to="/contact" className="inline-flex items-center justify-center gap-2 bg-[#0b161d] text-[#f1f5f2] font-display font-bold rounded-md px-6 py-4 hover:bg-[#0b161d]/80 transition-colors duration-300 hover:-translate-y-0.5">
                   <Icon name="send" className="w-4 h-4" /> Start planning — free consult
                 </Link>
                 <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer"

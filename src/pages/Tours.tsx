@@ -190,7 +190,7 @@ function BookingPanel({ pkg }: { pkg: Package }) {
   if (done) {
     return (
       <div className="card-dark p-7 pop-in">
-        <span className="w-14 h-14 rounded-full bg-sage/15 border border-sage/50 flex items-center justify-center text-[#7fc48f]">
+        <span className="w-14 h-14 rounded-full bg-sage/15 border border-sage/50 flex items-center justify-center text-ok">
           <Icon name="check" className="w-7 h-7" />
         </span>
         <h3 className="display text-2xl text-snow mt-5">Booking received!</h3>
@@ -307,12 +307,12 @@ export function PackageDetailPage() {
       <section className="relative pt-32 md:pt-40 pb-14 overflow-hidden">
         <div className="absolute inset-0">
           <img src={pkg.image} alt="" className="w-full h-full object-cover kenburns" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b161d] via-[#0b161d]/70 to-[#0b161d]/40" />
         </div>
         <PrayerFlagsMini />
         <div className="container-x relative">
           <Reveal>
-            <Link to="/packages" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-snow/70 hover:text-saffron transition-colors">
+            <Link to="/packages" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f1f5f2]/70 hover:text-[#e8a63c] transition-colors">
               <Icon name="chevronLeft" className="w-4 h-4" /> All packages
             </Link>
             <div className="flex flex-wrap items-center gap-2 mt-5">
@@ -326,15 +326,15 @@ export function PackageDetailPage() {
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] bg-flame text-coal font-bold px-2.5 py-1 rounded flex items-center gap-1"><Icon name="users" className="w-3 h-3" /> Custom group</span>
               )}
             </div>
-            <h1 className="display text-4xl md:text-6xl leading-[1.02] text-snow mt-4 max-w-3xl">{pkg.title}</h1>
-            <p className="mt-4 text-base md:text-lg text-mist max-w-2xl leading-relaxed">{pkg.short}</p>
+            <h1 className="display text-4xl md:text-6xl leading-[1.02] text-[#f1f5f2] mt-4 max-w-3xl">{pkg.title}</h1>
+            <p className="mt-4 text-base md:text-lg text-[#d5e0dc] max-w-2xl leading-relaxed">{pkg.short}</p>
             <div className="mt-7 flex flex-wrap gap-x-8 gap-y-3">
               {stats.map((s) => (
                 <span key={s.l} className="flex items-center gap-2.5">
-                  <Icon name={s.icon} className="w-4.5 h-4.5 text-saffron" />
+                  <Icon name={s.icon} className="w-4.5 h-4.5 text-[#e8a63c]" />
                   <span>
-                    <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-fog">{s.l}</span>
-                    <span className="block font-display font-bold text-snow text-sm">{s.v}</span>
+                    <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-[#c6d4d0]/70">{s.l}</span>
+                    <span className="block font-display font-bold text-[#f1f5f2] text-sm">{s.v}</span>
                   </span>
                 </span>
               ))}
@@ -450,7 +450,7 @@ export function PackageDetailPage() {
                 {pkg.includes.map((x, i) => (
                   <li key={x} className="flex items-start gap-2.5 text-sm text-mist">
                     <span className="w-5 h-5 shrink-0 mt-0.5 rounded-full bg-sage/15 border border-sage/50 flex items-center justify-center">
-                      <Icon name="check" className="w-3 h-3 text-[#7fc48f]" />
+                      <Icon name="check" className="w-3 h-3 text-ok" />
                     </span>
                     {x}
                   </li>
