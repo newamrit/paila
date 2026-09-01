@@ -262,9 +262,23 @@ export default function AdminSettings() {
           <h3 className="display text-lg text-snow mb-1 flex items-center gap-3">
             <span className="w-1.5 h-5 bg-saffron rounded-full" /> Brand logo
           </h3>
-          <p className="text-sm text-fog leading-relaxed mb-5">
+          <p className="text-sm text-fog leading-relaxed mb-4">
             Replaces the built-in mark in the header, footer and admin panel. Transparent PNG or SVG works best.
           </p>
+          {/* recommended spec — the logo renders at 36–56px, so 2–3× keeps it crisp on retina screens */}
+          <div className="flex flex-wrap gap-2 mb-5">
+            {([
+              ["size", "200–400 px tall · square or landscape"],
+              ["format", "SVG (sharpest) or PNG"],
+              ["background", "transparent — it sits on dark & light"],
+              ["weight", "under 1.5 MB · lighter loads faster"],
+            ] as const).map(([k, v]) => (
+              <span key={k} className="inline-flex items-center gap-2 font-mono text-[10px] px-2.5 py-1.5 rounded-md bg-pine2 border border-line text-fog">
+                <span className="uppercase tracking-[0.18em] text-saffron/80">{k}</span>
+                <span className="text-mist">{v}</span>
+              </span>
+            ))}
+          </div>
           <div className="flex flex-wrap items-center gap-6">
             <div className="w-28 h-20 rounded-md border border-line bg-pine2 flex items-center justify-center overflow-hidden p-3">
               {s.logoUrl
