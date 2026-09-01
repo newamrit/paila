@@ -70,4 +70,7 @@ should both return JSON.
 | `500` on every `/api/` call | Wrong DB credentials, or schema not imported. |
 | `401` on every admin call | Token expired (12 h) — log in again; check `TOKEN_SECRET`. |
 | `Authorization` header lost | Keep the rewrite rule in `api/.htaccess` (some CGI hosts need the `SetEnvIf` line). |
-| Logo upload fails | Ensure `public_html/uploads/` exists and is writable (755). |
+| Logo upload fails (404) | `api/upload.php` is missing — upload it into `public_html/api/`. |
+| Logo upload fails (403) | mod_security blocked the request — ask your host to whitelist it, or upload the image via File Manager and paste its URL in the CMS instead. |
+| Logo upload fails (413 / "exceeds limits") | Raise `upload_max_filesize` and `post_max_size` in cPanel → MultiPHP INI Editor (e.g. 8M). |
+| Logo upload fails ("not writable") | Create `public_html/uploads/` manually in File Manager with permissions 755. |

@@ -1339,14 +1339,27 @@ export async function uploadLogo(file: File): Promise<string> {
     const token = getToken();
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch(`${API_BASE}/upload.php`, {
-      method: "POST",
-      body: fd,
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-    if (!res.ok || !body.url) throw new Error(body.error || "Upload failed.");
-    return body.url;
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}/upload.php`, {
+        method: "POST",
+        body: fd,
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+    } catch {
+      throw new Error("Could not reach api/upload.php — check the file was uploaded into public_html/api/.");
+    }
+    const text = await res.text();
+    let body: { url?: string; error?: string } = {};
+    try { body = JSON.parse(text); } catch { /* server answered with HTML/plain text */ }
+    if (res.ok && body.url) return body.url;
+    if (body.error) throw new Error(body.error);
+    /* Non-JSON answers are the usual cPanel culprits — name them so they're fixable. */
+    if (res.status === 404) throw new Error("api/upload.php not found (404). Upload backend/api/upload.php into public_html/api/.");
+    if (res.status === 401) throw new Error("Session rejected (401). Sign out of the CMS and sign in again, then retry.");
+    if (res.status === 403) throw new Error("Server blocked the upload (403) — usually mod_security. Ask your host to whitelist the request, or upload the image via cPanel File Manager and paste its link instead.");
+    if (res.status === 413) throw new Error("File is larger than the server allows (413). Raise upload_max_filesize / post_max_size in cPanel → MultiPHP INI Editor, or use a smaller image.");
+    throw new Error(`Upload failed (HTTP ${res.status}). The server did not answer with JSON — check api/upload.php and your PHP error log.`);
   }
   await delay(300);
   return await new Promise<string>((resolve, reject) => {
