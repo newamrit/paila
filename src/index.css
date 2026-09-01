@@ -43,6 +43,8 @@ html.light {
 
 html { scroll-behavior: smooth; }
 body { @apply bg-ink text-snow font-body antialiased; overflow-x: hidden; transition: background-color .45s ease, color .45s ease; }
+/* unlayered safety net — beats any stray boot/inline background pins */
+html.light body { background-color: #e4edeb; color: #10242c; }
 ::selection { background: var(--t-saffron); color: #0b161d; }
 :focus-visible { outline: 2px solid var(--t-saffron); outline-offset: 2px; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }

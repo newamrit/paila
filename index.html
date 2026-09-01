@@ -20,18 +20,23 @@
       <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Spline+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
     </noscript>
     <script>
-      try { if (localStorage.getItem("paila_theme") === "light") document.documentElement.classList.add("light"); } catch (e) {}
+      try {
+        if (localStorage.getItem("paila_theme") === "light") {
+          document.documentElement.classList.add("light");
+          document.documentElement.style.setProperty("--boot-bg", "#e4edeb");
+        }
+      } catch (e) {}
     </script>
     <style>
-      html, body { margin: 0; background: #0b161d; }
-      html.light, html.light body { background: #e7eeee; }
+      html, body { margin: 0; background: var(--boot-bg, #0b161d); }
+      html.light, html.light body { background: #e4edeb; }
       @keyframes pbootbob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
       @keyframes pbootslide { 0% { transform: translateX(-120%); } 100% { transform: translateX(440%); } }
     </style>
   </head>
-  <body style="margin:0;background:#0b161d;">
+  <body style="margin:0;">
     <div id="root">
-      <div id="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0b161d;z-index:9999;">
+      <div id="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--boot-bg,#0b161d);z-index:9999;">
         <svg width="56" height="56" viewBox="0 0 48 48" style="animation:pbootbob 1.8s ease-in-out infinite;" aria-hidden="true">
           <rect width="48" height="48" rx="10" fill="#12242E"/>
           <circle cx="34" cy="13" r="5" fill="#E8A63C"/>
