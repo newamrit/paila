@@ -52,7 +52,11 @@ export function AboutPage() {
               { icon: "route" as const, title: a.philosophyTitle || "Our philosophy", text: a.philosophyText || "", accentCls: "text-ok", ring: "border-sage/60", glow: "bg-sage/15" },
             ]).filter((b) => b.text).map((b, i) => (
               <Reveal key={b.title} delay={i * 140}>
-                <div className="relative grid md:grid-cols-[120px_1fr] gap-6 md:gap-10 items-start pb-16 md:pb-20 last:pb-0 group">
+                {/* trail knot — sits in the gap between cairns, marks each leg of the walk */}
+                {i > 0 && (
+                  <span className="absolute -left-[7px] md:-left-[9px] -top-9 md:-top-11 w-3.5 h-3.5 rotate-45 border border-line bg-ink" aria-hidden="true" />
+                )}
+                <div className="relative grid md:grid-cols-[120px_1fr] gap-6 md:gap-10 items-start pb-24 md:pb-32 last:pb-0 group">
                   {/* cairn stamp on the trail */}
                   <span className={`relative -left-7 md:-left-9 w-14 h-14 md:w-[72px] md:h-[72px] rounded-full bg-pine border ${b.ring} flex items-center justify-center ${b.accentCls} shadow-lg shadow-ink/40`}>
                     <span className={`absolute inset-0 rounded-full ${b.glow} blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
