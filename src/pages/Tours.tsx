@@ -347,7 +347,7 @@ export function PackageDetailPage() {
         <div className="space-y-12 min-w-0">
           {/* 01 — details */}
           <Reveal>
-            <SectionTitle n="01" label="The details" />
+            <SectionTitle n="01" label="The Journey" />
             <p className="text-[15px] md:text-base text-mist leading-[1.85]">{pkg.description || pkg.short}</p>
           </Reveal>
 
@@ -405,8 +405,8 @@ export function PackageDetailPage() {
                 pkg.permits.map((p, i) => (
                   <Reveal key={p.name} delay={i * 90}>
                     <div className="group relative border border-dashed border-line rounded-md px-5 py-4 transition-all duration-300 hover:border-saffron hover:-translate-y-1 hover:rotate-[-0.6deg] bg-pine/40">
-                      <span className="absolute -top-2.5 left-4 font-mono text-[9px] uppercase tracking-[0.24em] px-2 bg-ink text-fog border border-line rounded-sm group-hover:text-saffron group-hover:border-saffron/60 transition-colors">
-                        Permit {String(i + 1).padStart(2, "0")}
+                      <span className="absolute -top-2.5 left-4 font-mono text-[10px] font-bold px-2 bg-ink text-fog border border-line rounded-sm group-hover:text-saffron group-hover:border-saffron/60 transition-colors">
+                        {i + 1}
                       </span>
                       <div className="flex items-start gap-3.5">
                         <span className="w-10 h-10 shrink-0 rounded-md bg-pine2 border border-line flex items-center justify-center text-saffron group-hover:bg-saffron group-hover:text-coal group-hover:border-saffron transition-all duration-300 mt-1">
