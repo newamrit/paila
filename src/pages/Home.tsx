@@ -566,9 +566,9 @@ export default function Home() {
         <section className="relative bg-saffron text-coal overflow-hidden">
           <PrayerFlags className="absolute bottom-0 inset-x-0 opacity-20 rotate-180" />
           <Icon name="mountain" className="absolute -right-10 -bottom-16 w-[340px] h-[340px] text-coal/10" strokeWidth={0.8} />
-          <div className="container-x py-16 md:py-20 relative">
+          <div className="container-x py-12 md:py-14 relative">
             <Reveal>
-              <h2 className="display text-3xl md:text-5xl leading-[1.04] max-w-3xl">
+              <h2 className="display text-2xl md:text-4xl leading-[1.08] max-w-3xl">
                 {accent(cta.title, "italic font-medium")}
               </h2>
               {cta.sub && <p className="mt-4 max-w-xl text-base md:text-lg leading-relaxed text-coal/80">{cta.sub}</p>}
