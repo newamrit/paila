@@ -13,7 +13,7 @@ import {
 } from "../lib/data";
 import type {
   Settings, AboutContent, ContactContent, PageIntros, Testimonial, HomeHeadings, Faq,
-  ValueItem, Milestone, TeamMember, PageIntro, SiteLabels,
+  ValueItem, Milestone, TeamMember, PageIntro, SiteLabels, Zone,
 } from "../lib/data";
 
 const TABS = [

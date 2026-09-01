@@ -38,6 +38,8 @@ export interface Testimonial { q: string; n: string; c: string; r: number }
 export interface PageIntro { kicker: string; title: string; sub: string }
 export interface ValueItem { icon: string; title: string; desc: string }
 export interface Milestone { y: string; t: string; d: string }
+/** An altitude band in the “Discover Nepal Differently” section. */
+export interface Zone { range: string; title: string; desc: string; icon: string; tags: string[] }
 export interface MemberSocial { icon: string; url: string }
 /** Icons allowed for crew social links (rendered from the site icon set). */
 export const SOCIAL_ICONS = ["facebook", "instagram", "youtube", "whatsapp", "globe", "mail"];
@@ -170,6 +172,9 @@ export interface AboutContent {
   timelineKicker?: string;
   timelineTitle: string;
   timeline: Milestone[];
+  zonesKicker?: string;
+  zonesTitle?: string;
+  zones?: Zone[];
   teamKicker?: string;
   teamTitle: string;
   team: TeamMember[];
@@ -274,6 +279,25 @@ export const DEFAULT_ABOUT: AboutContent = {
     { y: "2018", t: "TAAN & NMA membership", d: "Full federation membership, and our first women-led Annapurna departure." },
     { y: "2022", t: "Traveller #4,000", d: "A family from Osaka completes Langtang — and sends us tea every New Year since." },
     { y: "2026", t: "Still at the same desk", d: "Bigger team, same rule: the guide eats first, the client's worry list stays on our board." },
+  ],
+  zonesKicker: "Beyond the postcard",
+  zonesTitle: "Discover Nepal ::Differently.",
+  zones: [
+    {
+      range: "5,000 – 8,849 m", title: "The High Himalaya", icon: "mountain",
+      desc: "Eight of the world's fourteen 8,000ers, glacier amphitheatres and teahouses strung along trails older than the maps. This is the Nepal you came for — walked properly, at your pace, with the people who grew up on it.",
+      tags: ["Trekking", "Adventure"],
+    },
+    {
+      range: "1,000 – 5,000 m", title: "The Mid Hills", icon: "route",
+      desc: "Rhododendron forests, terraced barley fields and stone villages where the day ends with dal bhat and card games. School groups, heritage walks and gentler treks live up here.",
+      tags: ["Culture", "School & College"],
+    },
+    {
+      range: "100 – 1,000 m", title: "The Terai Plains", icon: "compass",
+      desc: "Steamy jungle, slow rivers and one-horned rhinos in the morning mist. Swap your boots for a canoe and watch Nepal change altitude — and character — in a single day's drive.",
+      tags: ["Safari", "Adventure"],
+    },
   ],
   teamKicker: "The crew",
   teamTitle: "Faces you'll know ::by day two.",

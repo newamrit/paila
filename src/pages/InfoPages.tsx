@@ -97,22 +97,34 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* timeline */}
-      <section className="container-x py-20 md:py-24">
-        <SectionHead kicker={a.timelineKicker || "Milestones"} title={accent(a.timelineTitle)} />
-        <div className="relative mt-12 border-l border-line ml-3 md:ml-6 space-y-10">
-          {a.timeline.map((t, i) => (
-            <Reveal key={i} delay={i * 90}>
-              <div className="relative pl-8 md:pl-12 group">
-                <span className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-ink border-2 border-saffron group-hover:bg-saffron transition-colors duration-300" />
-                <p className="font-mono text-sm text-saffron tracking-[0.2em]">{t.y}</p>
-                <h3 className="font-display font-bold text-xl text-snow mt-1">{t.t}</h3>
-                <p className="mt-1.5 text-sm text-fog leading-relaxed max-w-xl">{t.d}</p>
-              </div>
-            </Reveal>
-          ))}
+      {/* milestones — vertically divided: center spine, alternating sides */}
+      <section className="py-20 md:py-24">
+        <div className="container-x">
+          <SectionHead kicker={a.timelineKicker || "Milestones"} title={accent(a.timelineTitle)} />
+          <div className="relative mt-16">
+            {/* the dividing spine — left on mobile, dead centre on desktop */}
+            <span className="absolute left-[7px] md:left-1/2 md:-translate-x-1/2 top-1 bottom-1 border-l border-dashed border-line" aria-hidden="true" />
+            <div className="space-y-14 md:space-y-20">
+              {a.timeline.map((t, i) => (
+                <Reveal key={t.y + i} delay={(i % 2) * 120}>
+                  <div className="group relative md:grid md:grid-cols-2 md:gap-20">
+                    {/* node on the spine */}
+                    <span className="absolute left-[7px] md:left-1/2 -translate-x-1/2 top-3 w-4 h-4 rounded-full bg-ink border-2 border-saffron transition-all duration-300 group-hover:bg-saffron group-hover:scale-125" />
+                    <div className={`pl-10 md:pl-0 ${i % 2 === 0 ? "md:col-start-1 md:text-right" : "md:col-start-2"}`}>
+                      <p className="display text-4xl md:text-5xl leading-none text-snow/90 group-hover:text-saffron transition-colors duration-300 tabular-nums">{t.y}</p>
+                      <h3 className="font-display font-bold text-xl text-snow mt-3">{t.t}</h3>
+                      <p className={`mt-2 text-sm text-fog leading-relaxed max-w-md ${i % 2 === 0 ? "md:ml-auto" : ""}`}>{t.d}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
+
+      {/* discover Nepal differently — the country as an altitude cross-section */}
+      <ZoneSection a={a} />
 
       {/* team */}
       <section className="container-x pb-4">
@@ -150,6 +162,70 @@ export function AboutPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+/* ---------------- discover Nepal differently ---------------- */
+
+const ZONE_ICONS = ["mountain", "route", "compass", "flag", "globe", "users", "star", "heart"];
+
+/* accent tones cycle down the altitude axis: glacier (high) → saffron (mid) → sage (low) */
+const ZONE_TONES = [
+  { rail: "text-glacier", ring: "border-glacier/60", edge: "bg-[#012871]", chip: "border-glacier/50 text-glacier hover:border-glacier hover:bg-glacier/10" },
+  { rail: "text-saffron", ring: "border-saffron/60", edge: "bg-saffron", chip: "border-saffron/50 text-saffron hover:border-saffron hover:bg-saffron/10" },
+  { rail: "text-ok", ring: "border-sage/60", edge: "bg-sage", chip: "border-sage/50 text-ok hover:border-sage hover:bg-sage/10" },
+];
+
+function ZoneSection({ a }: { a: AboutContent }) {
+  const zones = a.zones || [];
+  if (!zones.length) return null;
+  return (
+    <section className="relative py-20 md:py-24 overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_90%_10%,color-mix(in_srgb,var(--t-glacier)_8%,transparent),transparent_60%)]" aria-hidden="true" />
+      <div className="container-x relative">
+        <SectionHead kicker={a.zonesKicker || "Beyond the postcard"} title={accent(a.zonesTitle || "Discover Nepal ::Differently.")} />
+        <div className="relative mt-14">
+          {/* the altitude axis every band hangs from */}
+          <span className="absolute left-[7px] top-3 bottom-3 border-l border-dashed border-line" aria-hidden="true" />
+          <div className="space-y-6 md:space-y-8">
+            {zones.map((z, i) => {
+              const t = ZONE_TONES[i % ZONE_TONES.length];
+              return (
+                <Reveal key={z.title + i} delay={i * 110}>
+                  <article className="group relative grid md:grid-cols-[140px_1fr] gap-4 md:gap-8">
+                    {/* tick on the axis */}
+                    <span className={`absolute left-[7px] -translate-x-1/2 top-8 w-3.5 h-3.5 rotate-45 border-2 bg-ink ${t.ring}`} aria-hidden="true" />
+                    {/* rail: zone icon + altitude range */}
+                    <div className="pl-8 md:pl-0 md:pr-2 flex md:flex-col items-center md:items-end gap-4 md:gap-3 md:text-right">
+                      <span className={`w-12 h-12 shrink-0 rounded-md border ${t.ring} bg-pine flex items-center justify-center ${t.rail} transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6`}>
+                        <Icon name={(ZONE_ICONS.includes(z.icon) ? z.icon : "mountain") as IconName} className="w-5 h-5" />
+                      </span>
+                      <span className={`font-mono text-[11px] tracking-[0.14em] whitespace-nowrap ${t.rail}`}>{z.range}</span>
+                    </div>
+                    {/* the band itself */}
+                    <div className="pl-8 md:pl-0">
+                      <div className="card-dark relative overflow-hidden p-6 md:p-7 transition-all duration-300 group-hover:translate-x-1.5 group-hover:border-line">
+                        <span className={`absolute left-0 top-0 bottom-0 w-[3px] ${t.edge} transition-all duration-300 group-hover:w-[6px]`} aria-hidden="true" />
+                        <h3 className="display text-2xl md:text-[1.7rem] text-snow">{z.title}</h3>
+                        <p className="mt-2.5 text-[15px] text-fog leading-[1.75] max-w-2xl">{z.desc}</p>
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          {z.tags.filter(Boolean).map((tag) => (
+                            <Link key={tag} to={`/packages?category=${encodeURIComponent(tag)}`}
+                              className={`inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1.5 rounded-md border transition-all duration-200 ${t.chip}`}>
+                              {tag} <Icon name="arrowRight" className="w-3 h-3" />
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
