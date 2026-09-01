@@ -4,7 +4,7 @@ import { Icon } from "./components/Icons";
 import { Nav, Footer, PrayerFlags } from "./components/Nav";
 import { Toaster, accent } from "./components/shared";
 import { UIProvider } from "./lib/ui";
-import { fetchSettings, fetchPackages, getMode, DEFAULT_SECTIONS, seedSettings, resolveMaintenance } from "./lib/data";
+import { fetchSettings, fetchPackages, getMode, DEFAULT_SECTIONS, seedSettings, resolveMaintenance, DEFAULT_FAVICON } from "./lib/data";
 import type { Settings, Package, Mode, VisibilityFlags, MaintenanceConfig } from "./lib/data";
 import Home from "./pages/Home";
 import { PackagesPage, PackageDetailPage } from "./pages/Tours";

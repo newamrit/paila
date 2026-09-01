@@ -3,7 +3,7 @@ import { Icon } from "../components/Icons";
 import { Spinner, toast, accent } from "../components/shared";
 import { PageHead } from "./Admin";
 import { useSite } from "../App";
-import { fetchSettings, updateSettings, uploadLogo, demoReset, DEFAULT_SECTIONS, HERO_IMAGE_CHOICES, IMG, resolveMaintenance, DEFAULT_MAINTENANCE } from "../lib/data";
+import { fetchSettings, updateSettings, uploadLogo, demoReset, DEFAULT_SECTIONS, HERO_IMAGE_CHOICES, IMG, resolveMaintenance, DEFAULT_MAINTENANCE, DEFAULT_FAVICON } from "../lib/data";
 import type { Settings, VisibilityFlags, MaintenanceConfig } from "../lib/data";
 
 const WHY_ICONS = ["shield", "users", "heart", "phone", "compass", "globe", "flag", "route", "star", "check"];
