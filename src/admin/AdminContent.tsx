@@ -82,6 +82,7 @@ const LABEL_GROUPS: { title: string; fields: { key: keyof SiteLabels; label: str
 
 const VALUE_ICONS = ["shield", "users", "heart", "phone", "compass", "globe", "flag", "route", "star", "check"];
 const TEAM_COLORS = ["#F35500", "#012871", "#C8452C", "#4C7C59", "#8FB8C9"];
+const ZONE_ICONS = ["mountain", "route", "compass", "flag", "globe", "users", "star", "heart"];
 
 const HEADINGS_META: { key: keyof HomeHeadings; label: string }[] = [
   { key: "featured", label: "Featured trails" },
@@ -457,6 +458,44 @@ export default function AdminContent() {
               ))}
               <button onClick={() => setTimeline([...about.timeline, { y: "2026", t: "", d: "" }])}
                 className="btn-line py-2 text-sm"><Icon name="plus" className="w-4 h-4" /> Add milestone</button>
+            </div>
+          </Card>
+
+          <Card title="Discover Nepal Differently" hint="The altitude cross-section below the milestones — one band per altitude zone, linked to matching package categories.">
+            <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <label className="block"><span className="label-dark">Section kicker</span>
+                <input className="input-dark" value={about.zonesKicker || ""} onChange={(e) => setAbout({ zonesKicker: e.target.value })} placeholder="Beyond the postcard" /></label>
+              <label className="block"><span className="label-dark">Section title <span className="normal-case tracking-normal text-fog/60">(use :: for the accent)</span></span>
+                <input className="input-dark" value={about.zonesTitle || ""} onChange={(e) => setAbout({ zonesTitle: e.target.value })} placeholder="Discover Nepal ::Differently." /></label>
+            </div>
+            <div className="space-y-3">
+              {(about.zones || []).map((z, i) => (
+                <div key={i} className="p-4 rounded-md bg-pine2 border border-line space-y-2.5">
+                  <div className="grid sm:grid-cols-[150px_1fr_140px_36px] gap-2 items-center">
+                    <input className="input-dark py-2.5 font-mono text-xs" placeholder="Altitude range" value={z.range}
+                      onChange={(e) => setAbout({ zones: (about.zones || []).map((x, k) => (k === i ? { ...x, range: e.target.value } : x)) })} />
+                    <input className="input-dark py-2.5" placeholder="Zone title" value={z.title}
+                      onChange={(e) => setAbout({ zones: (about.zones || []).map((x, k) => (k === i ? { ...x, title: e.target.value } : x)) })} />
+                    <select className="input-dark py-2.5 cursor-pointer" value={ZONE_ICONS.includes(z.icon) ? z.icon : "mountain"}
+                      onChange={(e) => setAbout({ zones: (about.zones || []).map((x, k) => (k === i ? { ...x, icon: e.target.value } : x)) })}>
+                      {ZONE_ICONS.map((ic) => <option key={ic} value={ic}>{ic}</option>)}
+                    </select>
+                    <button onClick={() => setAbout({ zones: (about.zones || []).filter((_, k) => k !== i) })}
+                      className="w-9 h-9 rounded-md border border-line text-fog hover:text-flame hover:border-flame flex items-center justify-center transition-colors cursor-pointer" aria-label="Remove zone">
+                      <Icon name="trash" className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <textarea rows={2} className="input-dark resize-y" placeholder="Zone description" value={z.desc}
+                    onChange={(e) => setAbout({ zones: (about.zones || []).map((x, k) => (k === i ? { ...x, desc: e.target.value } : x)) })} />
+                  <label className="block"><span className="label-dark">Linked package categories — comma separated</span>
+                    <input className="input-dark py-2.5 font-mono text-xs" placeholder="Trekking, Adventure" value={(z.tags || []).join(", ")}
+                      onChange={(e) => setAbout({ zones: (about.zones || []).map((x, k) => (k === i ? { ...x, tags: e.target.value.split(",").map((t) => t.trim()).filter(Boolean) } : x)) })} />
+                  </label>
+                </div>
+              ))}
+              <button
+                onClick={() => setAbout({ zones: [...(about.zones || []), { range: "100 – 1,000 m", title: "", icon: "compass", desc: "", tags: [] }] })}
+                className="btn-line py-2 text-sm"><Icon name="plus" className="w-4 h-4" /> Add altitude zone</button>
             </div>
           </Card>
 
