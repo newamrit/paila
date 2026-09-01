@@ -162,6 +162,8 @@ export interface AboutContent {
   missionText?: string;
   visionTitle?: string;
   visionText?: string;
+  philosophyTitle?: string;
+  philosophyText?: string;
   valuesKicker?: string;
   valuesTitle: string;
   values: ValueItem[];
@@ -249,11 +251,13 @@ export const DEFAULT_ABOUT: AboutContent = {
     "Today the team counts 23 guides, 40 porters and one very opinionated office dog named Dhal. We run fixed departures and fully private treks across Everest, Annapurna, Langtang, Mustang and the Terai lowlands — and we still answer our own rescue phone at 3 a.m.",
     "What hasn't changed: the founder still leads two departures a year, and every client file still ends with a hand-written note about what we'd do better next time.",
   ],
-  mvKicker: "Mission & Vision",
+  mvKicker: "Mission, Vision & Philosophy",
   missionTitle: "Our mission",
   missionText: "Every traveller who walks into our Chabahil desk leaves with a trek matched to their legs, their budget and their dreams — led by people born on the trail, priced without tricks, and watched over from the first step to the farewell momo.",
   visionTitle: "Our vision",
   visionText: "A Nepal where the people who carry the mountains' stories — guides, porters and teahouse families — earn the fairest share of every trek, and where no summit is ever worth more than the people walking toward it.",
+  philosophyTitle: "Our philosophy",
+  philosophyText: "Slow is smooth, and smooth is fast. We acclimatise properly, we pay before the trail rather than promise after it, and we measure a trek by the quietest person's happiest step — because the mountain keeps score of everything, and so do we.",
   valuesKicker: "What we won't compromise",
   valuesTitle: "Four lines we ::never cross.",
   values: [

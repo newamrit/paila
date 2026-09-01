@@ -380,10 +380,10 @@ export default function AdminContent() {
             </div>
           </Card>
 
-          <Card title="Mission & Vision" hint="Two statements joined by a dotted trail on the About page. Use :: in the section title for the saffron accent.">
+          <Card title="Mission, Vision & Philosophy" hint="Three statements joined by a dotted trail on the About page. Use :: in the section title for the saffron accent.">
             <label className="block mb-4"><span className="label-dark">Section kicker</span>
-              <input className="input-dark" value={about.mvKicker || "Mission & Vision"} onChange={(e) => setAbout({ mvKicker: e.target.value })} /></label>
-            <div className="grid md:grid-cols-2 gap-4">
+              <input className="input-dark" value={about.mvKicker || "Mission, Vision & Philosophy"} onChange={(e) => setAbout({ mvKicker: e.target.value })} /></label>
+            <div className="grid md:grid-cols-3 gap-4">
               <div className="p-4 rounded-md bg-pine2 border border-saffron/40">
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-saffron mb-3 flex items-center gap-2"><Icon name="compass" className="w-4 h-4" /> Mission</p>
                 <label className="block"><span className="label-dark">Heading</span>
@@ -397,6 +397,13 @@ export default function AdminContent() {
                   <input className="input-dark" value={about.visionTitle || ""} onChange={(e) => setAbout({ visionTitle: e.target.value })} /></label>
                 <label className="block mt-3"><span className="label-dark">Statement</span>
                   <textarea rows={5} className="input-dark resize-y" value={about.visionText || ""} onChange={(e) => setAbout({ visionText: e.target.value })} /></label>
+              </div>
+              <div className="p-4 rounded-md bg-pine2 border border-sage/40">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ok mb-3 flex items-center gap-2"><Icon name="route" className="w-4 h-4" /> Philosophy</p>
+                <label className="block"><span className="label-dark">Heading</span>
+                  <input className="input-dark" value={about.philosophyTitle || ""} onChange={(e) => setAbout({ philosophyTitle: e.target.value })} /></label>
+                <label className="block mt-3"><span className="label-dark">Statement</span>
+                  <textarea rows={5} className="input-dark resize-y" value={about.philosophyText || ""} onChange={(e) => setAbout({ philosophyText: e.target.value })} /></label>
               </div>
             </div>
           </Card>

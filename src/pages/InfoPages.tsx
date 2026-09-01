@@ -39,19 +39,20 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* mission & vision — a short trail between two cairns */}
-      {(a.missionText || a.visionText) && (
+      {/* mission, vision & philosophy — a short trail between three cairns */}
+      {(a.missionText || a.visionText || a.philosophyText) && (
         <section className="container-x py-20 md:py-24">
-          <SectionHead kicker={a.mvKicker || "Mission & Vision"} title={accent("Why we lace up ::every morning.")} />
+          <SectionHead kicker={a.mvKicker || "Mission, Vision & Philosophy"} title={accent("Why we lace up ::every morning.")} />
           <div className="relative mt-14 ml-7 md:ml-9">
-            {/* the dotted trail joining mission to vision */}
+            {/* the dotted trail joining the three cairns */}
             <span className="absolute left-0 top-10 bottom-10 border-l border-dashed border-line" aria-hidden="true" />
             {([
               { icon: "compass" as const, title: a.missionTitle || "Our mission", text: a.missionText || "", accentCls: "text-saffron", ring: "border-saffron/60", glow: "bg-saffron/12" },
               { icon: "mountain" as const, title: a.visionTitle || "Our vision", text: a.visionText || "", accentCls: "text-glacier", ring: "border-glacier/60", glow: "bg-glacier/12" },
+              { icon: "route" as const, title: a.philosophyTitle || "Our philosophy", text: a.philosophyText || "", accentCls: "text-ok", ring: "border-sage/60", glow: "bg-sage/15" },
             ]).filter((b) => b.text).map((b, i) => (
               <Reveal key={b.title} delay={i * 140}>
-                <div className="relative grid md:grid-cols-[120px_1fr] gap-6 md:gap-10 items-start pb-14 last:pb-0 group">
+                <div className="relative grid md:grid-cols-[120px_1fr] gap-6 md:gap-10 items-start pb-16 md:pb-20 last:pb-0 group">
                   {/* cairn stamp on the trail */}
                   <span className={`relative -left-7 md:-left-9 w-14 h-14 md:w-[72px] md:h-[72px] rounded-full bg-pine border ${b.ring} flex items-center justify-center ${b.accentCls} shadow-lg shadow-ink/40`}>
                     <span className={`absolute inset-0 rounded-full ${b.glow} blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
