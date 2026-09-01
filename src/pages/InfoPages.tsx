@@ -66,7 +66,7 @@ export function AboutPage() {
                     <p className={`font-mono text-[11px] uppercase tracking-[0.28em] ${b.accentCls}`}>
                       {String(i + 1).padStart(2, "0")} · {b.title}
                     </p>
-                    <p className="display text-2xl md:text-[1.9rem] leading-[1.25] text-snow mt-3 max-w-3xl group-hover:translate-x-1 transition-transform duration-500">
+                    <p className="text-[15px] md:text-base leading-[1.8] text-mist mt-2.5 max-w-2xl group-hover:translate-x-1 transition-transform duration-500">
                       {b.text}
                     </p>
                   </div>
