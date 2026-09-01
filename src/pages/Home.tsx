@@ -122,7 +122,7 @@ function SearchWidget({ packages }: { packages: Package[] }) {
   }, [packages, q, cat]);
 
   return (
-    <div className="relative z-20 card-dark rounded-lg p-5 md:p-6 shadow-2xl shadow-ink/70 -mt-16 md:-mt-20">
+    <div className="relative z-20 card-dark rounded-lg p-5 md:p-6 shadow-2xl shadow-ink/70 -mt-28 md:-mt-32">
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Icon name="search" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-fog" />
