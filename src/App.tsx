@@ -52,6 +52,18 @@ function SiteProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { load(); }, [load]);
 
+  /* browser-tab icon — live-swapped whenever the CMS saves a new favicon */
+  useEffect(() => {
+    const url = (settings.faviconUrl || "").trim() || DEFAULT_FAVICON;
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      document.head.appendChild(link);
+    }
+    link.href = url;
+  }, [settings.faviconUrl]);
+
   return <Ctx.Provider value={{ settings, packages, mode, loading, refresh: load }}>{children}</Ctx.Provider>;
 }
 

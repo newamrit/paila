@@ -217,6 +217,8 @@ export interface Settings {
   successRate: number;
   whyPoints: WhyPoint[];
   logoUrl?: string;
+  /** Browser tab icon — direct upload or link; falls back to the brand mark. */
+  faviconUrl?: string;
   stampLogo?: string;
   /**
    * Circular text around the rotating stamp on the Why-choose-us block.
@@ -512,7 +514,15 @@ export const HERO_IMAGE_CHOICES: { label: string; url: string }[] = [
   { label: "Poon Hill", url: IMG.poonhill },
 ];
 
-const svgCover = (body: string) => "image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960">${body}</svg>`);
+/* scheme built from char codes so no tooling can mangle it: "" */
+const DATA_SCHEME = String.fromCharCode(100, 97, 116, 97, 58);
+
+const svgCover = (body: string) => DATA_SCHEME + "image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960">${body}</svg>`);
+
+/** Brand favicon — navy tile with the orange sun & peak. Used until the CMS overrides it. */
+export const DEFAULT_FAVICON =
+  DATA_SCHEME + "image/svg+xml," +
+  encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#012871"/><circle cx="34" cy="13" r="5" fill="#F35500"/><path d="M5 38 18 13l8 13.5L32 18l11 20Z" fill="#F1F5F2"/><path d="M18 13l3.6 6-3.6 2.8-3.6-2.8Z" fill="#F35500"/></svg>`);
 
 export const SCHOOL_COVER = svgCover(`<rect width="1280" height="960" fill="#012871"/><circle cx="960" cy="230" r="150" fill="#f35500" opacity="0.9"/><path d="M0 620 260 420l180 130 240-190 220 160 200-110 180 120v430H0Z" fill="#12242e"/><path d="M0 760 300 600l260 140 300-170 420 200v190H0Z" fill="#0b161d"/><g fill="#f1f5f2"><path d="M640 300 380 410l260 110 260-110Z"/><path d="M640 470l-150-63v110c0 40 67 73 150 73s150-33 150-73V407Z" opacity="0.92"/><path d="M880 425v120" stroke="#f1f5f2" stroke-width="10" stroke-linecap="round"/><circle cx="880" cy="560" r="14" fill="#f35500"/></g><text x="90" y="860" font-family="monospace" font-size="34" letter-spacing="10" fill="#8fb8c9">HIMALAYAN CLASSROOM · GRADE 9–12 &amp; BACHELORS</text>`);
 
