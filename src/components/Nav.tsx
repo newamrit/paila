@@ -111,15 +111,22 @@ export function CurrencySwitch({ className = "" }: { className?: string }) {
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, toggleTheme } = useUI();
+  const light = theme === "light";
   return (
     <button
       onClick={toggleTheme}
-      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      title={theme === "dark" ? "Light mode" : "Dark mode"}
-      className={`w-9 h-9 shrink-0 rounded-md border border-line flex items-center justify-center text-fog hover:text-saffron hover:border-saffron transition-all duration-300 cursor-pointer hover:-translate-y-0.5 ${className}`}
+      role="switch"
+      aria-checked={light}
+      aria-label={light ? "Switch to dark mode" : "Switch to light mode"}
+      title={light ? "Dark mode" : "Light mode"}
+      className={`w-9 h-9 shrink-0 rounded-md border flex items-center justify-center transition-all duration-300 cursor-pointer hover:-translate-y-0.5 ${
+        light
+          ? "border-saffron/70 bg-saffron/15 text-saffron shadow-sm shadow-saffron/20 hover:bg-saffron/25"
+          : "border-line text-fog hover:text-saffron hover:border-saffron"
+      } ${className}`}
     >
       <span key={theme} className="pop-in block">
-        <Icon name={theme === "dark" ? "sun" : "moon"} className="w-4 h-4" />
+        <Icon name={light ? "moon" : "sun"} className={`w-4 h-4 transition-transform duration-500 ${light ? "-rotate-12" : "rotate-12"}`} />
       </span>
     </button>
   );
@@ -247,11 +254,11 @@ export function Nav({ settings }: { settings: Settings }) {
               )
             )}
           </ul>
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="hidden md:block">
               <CurrencySwitch />
-              <ThemeToggle />
             </div>
+            <ThemeToggle />
             {vis.bookingCta && vis.pageContact && (
               <Link to="/contact" className="btn-solid hidden sm:inline-flex py-2.5">
                 {settings.ctaLabel || DEFAULT_CTA_LABEL} <Icon name="arrowRight" className="w-4 h-4" />

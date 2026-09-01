@@ -32,6 +32,8 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle("light", theme === "light");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "light" ? "#e4edeb" : "#0b161d");
     try { localStorage.setItem("paila_theme", theme); } catch { /* ignore */ }
   }, [theme]);
 

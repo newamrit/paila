@@ -573,7 +573,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={150}>
               <div className="mt-8 flex flex-wrap gap-4">
-                <Link to="/contact" className="inline-flex items-center justify-center gap-2 bg-coal text-[#f1f5f2] font-display font-bold rounded-md px-6 py-4 hover:bg-[#1b323d] transition-colors duration-300 hover:-translate-y-0.5">
+                <Link to="/contact" className="inline-flex items-center justify-center gap-2 bg-coal text-[#f1f5f2] font-display font-bold rounded-md px-6 py-4 hover:bg-coal/80 transition-colors duration-300 hover:-translate-y-0.5">
                   <Icon name="send" className="w-4 h-4" /> Start planning — free consult
                 </Link>
                 <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer"

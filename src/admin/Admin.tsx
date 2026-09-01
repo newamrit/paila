@@ -216,7 +216,7 @@ export function AdminLogin() {
 
   return (
     <div className="min-h-screen bg-ink relative overflow-hidden flex items-center justify-center px-5">
-      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_10%,#1b323d_0%,#0b161d_65%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_10%,var(--t-pine2)_0%,var(--t-ink)_65%)] transition-colors duration-500" />
       <div className="absolute -right-20 -bottom-24 opacity-[0.08] pointer-events-none select-none" aria-hidden="true">
         <Icon name="mountain" className="w-[420px] h-[420px]" strokeWidth={0.6} />
       </div>
