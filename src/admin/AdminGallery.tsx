@@ -186,7 +186,7 @@ export default function AdminGallery() {
         onYes={async () => {
           if (!del) return;
           try {
-            await deleteGalleryPhoto(del.id);
+            await deleteGalleryPhoto(del.id, del.caption);
             toast("Photo removed from the gallery.", "info");
             load();
           } catch (e) {

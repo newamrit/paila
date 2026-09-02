@@ -1051,6 +1051,7 @@ export async function login(username: string, password: string): Promise<{ token
       const token = `demo-${Date.now()}`;
       setToken(token);
       beginSession();
+      logActivity("auth", "Signed in to the CMS");
       return { token, name: "Paila Admin" };
     }
     throw new Error("Invalid credentials. Demo login: admin / admin123");
@@ -1061,10 +1062,15 @@ export async function login(username: string, password: string): Promise<{ token
   });
   setToken(data.token);
   beginSession();
+  logActivity("auth", "Signed in to the CMS");
   return { token: data.token, name: data.user.name };
 }
 
-export function logout() { setToken(null); clearSession(); }
+export function logout() {
+  setToken(null);
+  clearSession();
+  logActivity("auth", "Signed out of the CMS");
+}
 
 /* ---------------- dual-mode API layer ---------------- */
 
@@ -1118,12 +1124,122 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 
 /* ---------------- demo store ---------------- */
 
+/* ---------------- activity log ---------------- */
+
+export type ActivityKind = "auth" | "package" | "blog" | "booking" | "settings" | "gallery";
+
+export interface ActivityLog {
+  id: number;
+  kind: ActivityKind;
+  action: string;
+  target?: string;
+  user: string;
+  ip: string;
+  country: string;
+  at: string;
+}
+
+const h = 3600_000;
+export const seedActivity: ActivityLog[] = [
+  { id: 8, kind: "auth", action: "Signed in to the CMS", user: "admin", ip: "103.69.124.8", country: "Nepal", at: new Date(Date.now() - 25 * 60_000).toISOString() },
+  { id: 7, kind: "settings", action: "Updated site settings", target: "tickerText, sections", user: "admin", ip: "103.69.124.8", country: "Nepal", at: new Date(Date.now() - 22 * 60_000).toISOString() },
+  { id: 6, kind: "package", action: "Updated package", target: "Everest Base Camp Trek", user: "admin", ip: "103.69.124.8", country: "Nepal", at: new Date(Date.now() - 3 * h).toISOString() },
+  { id: 5, kind: "booking", action: "Confirmed booking", target: "PN-2026-1042 · Amelia Hart", user: "admin", ip: "84.12.44.9", country: "United Kingdom", at: new Date(Date.now() - 5 * h).toISOString() },
+  { id: 4, kind: "gallery", action: "Added gallery photo", target: "Prayer flags over the Khumbu Icefall", user: "admin", ip: "103.69.124.8", country: "Nepal", at: new Date(Date.now() - 26 * h).toISOString() },
+  { id: 3, kind: "blog", action: "Published story", target: "The Honest EBC Packing List", user: "admin", ip: "103.69.124.8", country: "Nepal", at: new Date(Date.now() - 28 * h).toISOString() },
+  { id: 2, kind: "auth", action: "Signed out of the CMS", user: "admin", ip: "103.69.124.8", country: "Nepal", at: new Date(Date.now() - 29 * h).toISOString() },
+  { id: 1, kind: "auth", action: "Signed in to the CMS", user: "admin", ip: "202.79.34.115", country: "Nepal", at: new Date(Date.now() - 50 * h).toISOString() },
+];
+
+/* Resolve the visitor's IP + country once per session (best-effort, never blocks the UI). */
+let visitorInfo: { ip: string; country: string } | null = null;
+export async function getVisitorInfo(): Promise<{ ip: string; country: string }> {
+  if (visitorInfo) return visitorInfo;
+  try {
+    const cached = sessionStorage.getItem("paila_ipinfo");
+    if (cached) { visitorInfo = JSON.parse(cached); return visitorInfo!; }
+  } catch { /* ignore */ }
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3500);
+    const res = await fetch("https://ipwho.is/", { signal: ctrl.signal });
+    clearTimeout(t);
+    const j = (await res.json()) as { ip?: string; country?: string };
+    visitorInfo = { ip: j.ip || "—", country: j.country || "—" };
+  } catch {
+    visitorInfo = { ip: "—", country: "—" };
+  }
+  try { sessionStorage.setItem("paila_ipinfo", JSON.stringify(visitorInfo)); } catch { /* ignore */ }
+  return visitorInfo;
+}
+
+const LOG_CAP = 400;
+
+/** Record a CMS action — fire-and-forget so it never slows the UI. */
+export function logActivity(kind: ActivityKind, action: string, target?: string) {
+  void (async () => {
+    try {
+      const who = { ip: "—", country: "—" };
+      const info = await getVisitorInfo();
+      who.ip = info.ip; who.country = info.country;
+      if ((await getMode()) === "live") {
+        await req("log.php", {
+          method: "POST",
+          body: JSON.stringify({ kind, action, target: target || null, country: who.country }),
+        }).catch(() => { /* logging must never break the action */ });
+        return;
+      }
+      const db = loadDB();
+      const list = db.activity || [];
+      const id = Math.max(0, ...list.map((a) => a.id)) + 1;
+      list.unshift({ id, kind, action, target, user: "admin", ip: who.ip, country: who.country, at: new Date().toISOString() });
+      db.activity = list.slice(0, LOG_CAP);
+      saveDB(db);
+    } catch { /* never surface logging errors */ }
+  })();
+}
+
+export async function fetchActivityLogs(): Promise<ActivityLog[]> {
+  if ((await getMode()) === "live") return req<ActivityLog[]>("log.php");
+  return loadDB().activity || [];
+}
+
+export async function clearActivityLogs(): Promise<void> {
+  if ((await getMode()) === "live") {
+    await req("log.php", { method: "DELETE" });
+    return;
+  }
+  const db = loadDB();
+  db.activity = [];
+  saveDB(db);
+}
+
+export function activitiesToCsv(rows: ActivityLog[]): string {
+  const esc = (v: string | number | null | undefined) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ["time", "kind", "action", "target", "user", "ip", "country"];
+  const lines = rows.map((a) => [a.at, a.kind, a.action, a.target, a.user, a.ip, a.country].map(esc).join(","));
+  return [head.join(","), ...lines].join("\n");
+}
+
+export function timeAgo(iso: string): string {
+  const ms = Date.now() - new Date(iso).getTime();
+  if (ms < 60_000) return "just now";
+  if (ms < h) return `${Math.floor(ms / 60_000)}m ago`;
+  if (ms < 24 * h) return `${Math.floor(ms / h)}h ago`;
+  if (ms < 7 * 24 * h) return `${Math.floor(ms / (24 * h))}d ago`;
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
 interface DB {
   settings: Settings;
   packages: Package[];
   blogs: Blog[];
   bookings: Booking[];
   gallery: GalleryPhoto[];
+  activity: ActivityLog[];
 }
 
 function loadDB(): DB {
@@ -1132,6 +1248,7 @@ function loadDB(): DB {
     if (raw) {
       const db = JSON.parse(raw) as DB;
       db.settings = { ...seedSettings, ...db.settings, sections: { ...DEFAULT_SECTIONS, ...(db.settings?.sections || {}) } };
+      if (!db.activity) db.activity = [];
       return db;
     }
   } catch { /* corrupted — reseed */ }
@@ -1141,6 +1258,7 @@ function loadDB(): DB {
     blogs: JSON.parse(JSON.stringify(seedBlogs)),
     bookings: JSON.parse(JSON.stringify(seedBookings)),
     gallery: JSON.parse(JSON.stringify(seedGallery)),
+    activity: JSON.parse(JSON.stringify(seedActivity)),
   };
   saveDB(db);
   return db;
@@ -1165,12 +1283,13 @@ export async function fetchSettings(): Promise<Settings> {
 export async function updateSettings(patch: Partial<Settings>): Promise<void> {
   if ((await getMode()) === "live") {
     await req("settings.php", { method: "PUT", body: JSON.stringify(patch) });
-    return;
+  } else {
+    const db = loadDB();
+    db.settings = { ...db.settings, ...patch };
+    saveDB(db);
+    await delay(200);
   }
-  const db = loadDB();
-  db.settings = { ...db.settings, ...patch };
-  saveDB(db);
-  await delay(200);
+  logActivity("settings", "Updated site settings", Object.keys(patch).slice(0, 4).join(", "));
 }
 
 /* ---------------- packages ---------------- */
@@ -1196,10 +1315,12 @@ export async function fetchPackageBySlug(slug: string): Promise<Package | null> 
 
 export async function savePackage(data: Partial<Package>): Promise<Package> {
   if ((await getMode()) === "live") {
-    return req<Package>("packages.php", {
+    const out = await req<Package>("packages.php", {
       method: data.id ? "PUT" : "POST",
       body: JSON.stringify(data),
     });
+    logActivity("package", data.id ? "Updated package" : "Created package", out.title);
+    return out;
   }
   const db = loadDB();
   await delay(250);
@@ -1208,6 +1329,7 @@ export async function savePackage(data: Partial<Package>): Promise<Package> {
     if (i === -1) throw new Error("Package not found.");
     db.packages[i] = { ...db.packages[i], ...data } as Package;
     saveDB(db);
+    logActivity("package", "Updated package", db.packages[i].title);
     return db.packages[i];
   }
   const id = Math.max(0, ...db.packages.map((p) => p.id)) + 1;
@@ -1242,18 +1364,20 @@ export async function savePackage(data: Partial<Package>): Promise<Package> {
   };
   db.packages.unshift(pkg);
   saveDB(db);
+  logActivity("package", "Created package", pkg.title);
   return pkg;
 }
 
-export async function deletePackage(id: number): Promise<void> {
+export async function deletePackage(id: number, title?: string): Promise<void> {
   if ((await getMode()) === "live") {
     await req(`packages.php?id=${id}`, { method: "DELETE" });
-    return;
+  } else {
+    const db = loadDB();
+    db.packages = db.packages.filter((p) => p.id !== id);
+    saveDB(db);
+    await delay(200);
   }
-  const db = loadDB();
-  db.packages = db.packages.filter((p) => p.id !== id);
-  saveDB(db);
-  await delay(200);
+  logActivity("package", "Deleted package", title || `#${id}`);
 }
 
 /* ---------------- blogs ---------------- */
@@ -1275,7 +1399,9 @@ export async function fetchBlogBySlug(slug: string): Promise<Blog | null> {
 
 export async function saveBlog(data: Partial<Blog>): Promise<Blog> {
   if ((await getMode()) === "live") {
-    return req<Blog>("blogs.php", { method: data.id ? "PUT" : "POST", body: JSON.stringify(data) });
+    const out = await req<Blog>("blogs.php", { method: data.id ? "PUT" : "POST", body: JSON.stringify(data) });
+    logActivity("blog", data.id ? "Updated story" : "Published story", out.title);
+    return out;
   }
   const db = loadDB();
   await delay(250);
@@ -1284,6 +1410,7 @@ export async function saveBlog(data: Partial<Blog>): Promise<Blog> {
     if (i === -1) throw new Error("Post not found.");
     db.blogs[i] = { ...db.blogs[i], ...data } as Blog;
     saveDB(db);
+    logActivity("blog", "Updated story", db.blogs[i].title);
     return db.blogs[i];
   }
   const id = Math.max(0, ...db.blogs.map((b) => b.id)) + 1;
@@ -1302,18 +1429,20 @@ export async function saveBlog(data: Partial<Blog>): Promise<Blog> {
   };
   db.blogs.unshift(blog);
   saveDB(db);
+  logActivity("blog", "Published story", blog.title);
   return blog;
 }
 
-export async function deleteBlog(id: number): Promise<void> {
+export async function deleteBlog(id: number, title?: string): Promise<void> {
   if ((await getMode()) === "live") {
     await req(`blogs.php?id=${id}`, { method: "DELETE" });
-    return;
+  } else {
+    const db = loadDB();
+    db.blogs = db.blogs.filter((b) => b.id !== id);
+    saveDB(db);
+    await delay(200);
   }
-  const db = loadDB();
-  db.blogs = db.blogs.filter((b) => b.id !== id);
-  saveDB(db);
-  await delay(200);
+  logActivity("blog", "Deleted story", title || `#${id}`);
 }
 
 /* ---------------- bookings ---------------- */
@@ -1342,26 +1471,29 @@ export async function createBooking(input: Omit<Booking, "id" | "ref" | "status"
   return booking;
 }
 
-export async function updateBookingStatus(id: number, status: BookingStatus): Promise<void> {
+export async function updateBookingStatus(id: number, status: BookingStatus, ref?: string): Promise<void> {
   if ((await getMode()) === "live") {
     await req(`bookings.php?id=${id}`, { method: "PUT", body: JSON.stringify({ status }) });
-    return;
+  } else {
+    const db = loadDB();
+    db.bookings = db.bookings.map((b) => (b.id === id ? { ...b, status } : b));
+    saveDB(db);
+    await delay(200);
   }
-  const db = loadDB();
-  db.bookings = db.bookings.map((b) => (b.id === id ? { ...b, status } : b));
-  saveDB(db);
-  await delay(200);
+  const label = status === "confirmed" ? "Confirmed booking" : status === "cancelled" ? "Cancelled booking" : "Reopened booking";
+  logActivity("booking", label, ref || `#${id}`);
 }
 
-export async function deleteBooking(id: number): Promise<void> {
+export async function deleteBooking(id: number, ref?: string): Promise<void> {
   if ((await getMode()) === "live") {
     await req(`bookings.php?id=${id}`, { method: "DELETE" });
-    return;
+  } else {
+    const db = loadDB();
+    db.bookings = db.bookings.filter((b) => b.id !== id);
+    saveDB(db);
+    await delay(200);
   }
-  const db = loadDB();
-  db.bookings = db.bookings.filter((b) => b.id !== id);
-  saveDB(db);
-  await delay(200);
+  logActivity("booking", "Deleted booking", ref || `#${id}`);
 }
 
 /* ---------------- gallery ---------------- */
@@ -1373,10 +1505,12 @@ export async function fetchGallery(): Promise<GalleryPhoto[]> {
 
 export async function saveGalleryPhoto(input: Partial<GalleryPhoto>): Promise<GalleryPhoto> {
   if ((await getMode()) === "live") {
-    return req<GalleryPhoto>("gallery.php", {
+    const out = await req<GalleryPhoto>("gallery.php", {
       method: input.id ? "PUT" : "POST",
       body: JSON.stringify(input),
     });
+    logActivity("gallery", input.id ? "Updated gallery photo" : "Added gallery photo", out.caption || "photo");
+    return out;
   }
   const db = loadDB();
   await delay(200);
@@ -1385,6 +1519,7 @@ export async function saveGalleryPhoto(input: Partial<GalleryPhoto>): Promise<Ga
     if (i === -1) throw new Error("Photo not found.");
     db.gallery[i] = { ...db.gallery[i], ...input } as GalleryPhoto;
     saveDB(db);
+    logActivity("gallery", "Updated gallery photo", db.gallery[i].caption || "photo");
     return db.gallery[i];
   }
   const id = Math.max(0, ...db.gallery.map((g) => g.id)) + 1;
@@ -1397,18 +1532,20 @@ export async function saveGalleryPhoto(input: Partial<GalleryPhoto>): Promise<Ga
   };
   db.gallery.unshift(photo);
   saveDB(db);
+  logActivity("gallery", "Added gallery photo", photo.caption || "photo");
   return photo;
 }
 
-export async function deleteGalleryPhoto(id: number): Promise<void> {
+export async function deleteGalleryPhoto(id: number, caption?: string): Promise<void> {
   if ((await getMode()) === "live") {
     await req(`gallery.php?id=${id}`, { method: "DELETE" });
-    return;
+  } else {
+    const db = loadDB();
+    db.gallery = db.gallery.filter((g) => g.id !== id);
+    saveDB(db);
+    await delay(200);
   }
-  const db = loadDB();
-  db.gallery = db.gallery.filter((g) => g.id !== id);
-  saveDB(db);
-  await delay(200);
+  logActivity("gallery", "Removed gallery photo", caption || `#${id}`);
 }
 
 /* ---------------- logo upload ---------------- */
@@ -1431,7 +1568,10 @@ export async function uploadLogo(file: File): Promise<string> {
     const text = await res.text();
     let body: { url?: string; error?: string } = {};
     try { body = JSON.parse(text); } catch { /* server answered with HTML/plain text */ }
-    if (res.ok && body.url) return body.url;
+    if (res.ok && body.url) {
+      logActivity("settings", "Uploaded brand file", file.name);
+      return body.url;
+    }
     if (body.error) throw new Error(body.error);
     /* Non-JSON answers are the usual cPanel culprits — name them so they're fixable. */
     if (res.status === 404) throw new Error("api/upload.php not found (404). Upload backend/api/upload.php into public_html/api/.");

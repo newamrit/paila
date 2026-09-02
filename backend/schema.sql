@@ -7,6 +7,7 @@
 -- UPGRADING an existing install? Run once in the SQL tab:
 --   ALTER TABLE `packages` ADD COLUMN `on_request` TINYINT(1) NOT NULL DEFAULT 0 AFTER `price`;
 --   ALTER TABLE `packages` ADD COLUMN `departures` MEDIUMTEXT AFTER `excludes`;
+--   CREATE TABLE IF NOT EXISTS `activity_log` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT, `kind` VARCHAR(20) NOT NULL DEFAULT 'settings', `action` VARCHAR(120) NOT NULL, `target` VARCHAR(200) DEFAULT NULL, `user` VARCHAR(80) NOT NULL DEFAULT 'admin', `ip` VARCHAR(45) DEFAULT NULL, `country` VARCHAR(80) DEFAULT NULL, `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (`id`), KEY `idx_activity_created` (`created_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 --   ALTER TABLE `packages` ADD COLUMN `region` ENUM('Domestic','International') NOT NULL DEFAULT 'Domestic' AFTER `category`;
 --   ALTER TABLE `packages` ADD COLUMN `custom` TINYINT(1) NOT NULL DEFAULT 0 AFTER `region`;
 -- (New settings fields are stored inside the `settings` JSON blob and
@@ -124,6 +125,20 @@ CREATE TABLE IF NOT EXISTS `gallery` (
   `tag` VARCHAR(60) NOT NULL DEFAULT '',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- CMS activity log: every action with the acting user, IP and country
+CREATE TABLE IF NOT EXISTS `activity_log` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `kind` VARCHAR(20) NOT NULL DEFAULT 'settings',
+  `action` VARCHAR(120) NOT NULL,
+  `target` VARCHAR(200) DEFAULT NULL,
+  `user` VARCHAR(80) NOT NULL DEFAULT 'admin',
+  `ip` VARCHAR(45) DEFAULT NULL,
+  `country` VARCHAR(80) DEFAULT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_activity_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================

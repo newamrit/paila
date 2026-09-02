@@ -31,7 +31,8 @@ npm run build
 1. File Manager → `public_html/` → create folder `api`.
 2. Upload everything from `backend/api/` into `public_html/api/`
    (`config.php`, `db.php`, `helpers.php`, `login.php`, `packages.php`,
-   `bookings.php`, `blogs.php`, `settings.php`, `upload.php`, `.htaccess`).
+   `bookings.php`, `blogs.php`, `settings.php`, `gallery.php`, `log.php`,
+   `upload.php`, `.htaccess`).
    The logo uploader creates `public_html/uploads/` automatically; create it
    manually (chmod 755) if your host blocks folder creation.
 3. Edit `public_html/api/config.php`: DB credentials, `TOKEN_SECRET`,

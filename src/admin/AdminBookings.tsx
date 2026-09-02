@@ -45,7 +45,7 @@ export default function AdminBookings() {
 
   const setStatus = async (b: Booking, status: BookingStatus) => {
     try {
-      await updateBookingStatus(b.id, status);
+      await updateBookingStatus(b.id, status, `${b.ref} · ${b.name}`);
       setItems((cur) => (cur || []).map((x) => (x.id === b.id ? { ...x, status } : x)));
       setDetail((d) => (d && d.id === b.id ? { ...d, status } : d));
       toast(`${b.ref} → ${status}.`, status === "cancelled" ? "info" : "ok");
@@ -196,7 +196,7 @@ export default function AdminBookings() {
         onYes={async () => {
           if (!del) return;
           try {
-            await deleteBooking(del.id);
+            await deleteBooking(del.id, `${del.ref} · ${del.name}`);
             setItems((cur) => (cur || []).filter((b) => b.id !== del.id));
             toast(`${del.ref} removed from the ledger.`, "info");
           } catch (e) {

@@ -463,7 +463,7 @@ export default function AdminPackages() {
         onYes={async () => {
           if (!del) return;
           try {
-            await deletePackage(del.id);
+            await deletePackage(del.id, del.title);
             toast(`${del.title} deleted.`, "info");
             load();
           } catch (e) {

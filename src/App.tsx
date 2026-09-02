@@ -17,6 +17,7 @@ import AdminPackages from "./admin/AdminPackages";
 import AdminBookings from "./admin/AdminBookings";
 import AdminBlogs from "./admin/AdminBlogs";
 import AdminGallery from "./admin/AdminGallery";
+import AdminActivity from "./admin/AdminActivity";
 import AdminSettings from "./admin/AdminSettings";
 import AdminContent from "./admin/AdminContent";
 
@@ -300,6 +301,7 @@ export default function App() {
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="blogs" element={<AdminBlogs />} />
                 <Route path="gallery" element={<AdminGallery />} />
+                <Route path="activity" element={<AdminActivity />} />
                 <Route path="content" element={<AdminContent />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>

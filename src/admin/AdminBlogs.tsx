@@ -177,7 +177,7 @@ export default function AdminBlogs() {
         onYes={async () => {
           if (!del) return;
           try {
-            await deleteBlog(del.id);
+            await deleteBlog(del.id, del.title);
             toast(`“${del.title}” deleted.`, "info");
             load();
           } catch (e) {
