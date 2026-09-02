@@ -276,10 +276,14 @@ export default function AdminContent() {
 
   const about: AboutContent = useMemo(() => ({ ...DEFAULT_ABOUT, ...(s?.about || {}) }), [s]);
   const contact: ContactContent = useMemo(() => ({ ...DEFAULT_CONTACT, ...(s?.contact || {}) }), [s]);
-  const intros: PageIntros = useMemo(() => ({
-    packages: { ...DEFAULT_INTROS.packages, ...(s?.pageIntros?.packages || {}) },
-    blogs: { ...DEFAULT_INTROS.blogs, ...(s?.pageIntros?.blogs || {}) },
-  }), [s]);
+  const intros: PageIntros = useMemo(() => {
+    const stored = (s?.pageIntros || {}) as Partial<PageIntros>;
+    return {
+      packages: { ...DEFAULT_INTROS.packages, ...(stored.packages || {}) },
+      blogs: { ...DEFAULT_INTROS.blogs, ...(stored.blogs || {}) },
+      gallery: { ...DEFAULT_INTROS.gallery, ...(stored.gallery || {}) },
+    };
+  }, [s]);
   const testimonials: Testimonial[] = useMemo(() => (s?.testimonials && s.testimonials.length ? s.testimonials : DEFAULT_TESTIMONIALS), [s]);
   const faqs: Faq[] = useMemo(() => (s?.faqs && s.faqs.length ? s.faqs : DEFAULT_FAQS), [s]);
   const headings: HomeHeadings = useMemo(() => ({ ...DEFAULT_HOME_HEADINGS, ...(s?.homeHeadings || {}) }), [s]);
@@ -715,6 +719,7 @@ export default function AdminContent() {
       {tab === "intros" && (
         <div className="space-y-6">
           <Card title="Packages page hero"><IntroFields v={intros.packages} on={(p) => setIntros({ packages: { ...intros.packages, ...p } })} /></Card>
+          <Card title="Gallery page hero"><IntroFields v={intros.gallery} on={(p) => setIntros({ gallery: { ...intros.gallery, ...p } })} /></Card>
           <Card title="Blogs page hero"><IntroFields v={intros.blogs} on={(p) => setIntros({ blogs: { ...intros.blogs, ...p } })} /></Card>
         </div>
       )}

@@ -191,7 +191,7 @@ export interface AboutContent {
 }
 
 export interface ContactContent { hero: PageIntro; mapNote: string; formTitle: string; mapEmbed?: string }
-export interface PageIntros { packages: PageIntro; blogs: PageIntro }
+export interface PageIntros { packages: PageIntro; blogs: PageIntro; gallery: PageIntro }
 
 export interface HomeHeadings {
   featured: PageIntro;
@@ -368,6 +368,11 @@ export const DEFAULT_INTROS: PageIntros = {
     kicker: "Trail journal",
     title: "Written at altitude, ::edited at sea level.",
     sub: "Guides' notebooks opened up: gear truths, permit maths, food fights and the occasional sunrise confession.",
+  },
+  gallery: {
+    kicker: "Field gallery",
+    title: "Postcards from ::the trail.",
+    sub: "Frames our guides carry home — icefall light, rhino grass, stupa dusk. Shot on the routes we actually walk.",
   },
 };
 

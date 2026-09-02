@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Icon } from "../components/Icons";
 import { PageHero, Reveal, Spinner, accent } from "../components/shared";
-import { fetchGallery } from "../lib/data";
+import { fetchGallery, DEFAULT_INTROS } from "../lib/data";
 import type { GalleryPhoto } from "../lib/data";
+import { useSite } from "../App";
 
 export default function GalleryPage() {
+  const { settings } = useSite();
+  const intro = { ...DEFAULT_INTROS.gallery, ...(settings.pageIntros?.gallery || {}) };
   const [photos, setPhotos] = useState<GalleryPhoto[] | null>(null);
   const [tag, setTag] = useState("All");
   const [lightbox, setLightbox] = useState(-1);
@@ -16,11 +19,7 @@ export default function GalleryPage() {
 
   return (
     <div className="pb-24">
-      <PageHero
-        kicker="Field gallery"
-        title={accent("Postcards from ::the trail.")}
-        sub="Frames our guides carry home — icefall light, rhino grass, stupa dusk. Shot on the routes we actually walk."
-      />
+      <PageHero kicker={intro.kicker} title={accent(intro.title)} sub={intro.sub} />
 
       <div className="container-x">
         {/* tag filters */}
