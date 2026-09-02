@@ -23,14 +23,14 @@ export function LogoMark({ className = "w-9 h-9" }: { className?: string }) {
 
 export function Logo({ logoUrl }: { logoUrl?: string }) {
   return (
-    <Link to="/" className="flex items-center gap-3 group">
+    <Link to="/" className="flex items-center gap-3 group" aria-label="Paila Nepal — home">
       {logoUrl ? (
-        <img src={logoUrl} alt="Paila Nepal" className="h-10 w-auto max-w-[170px] object-contain transition-transform duration-300 group-hover:-rotate-2" />
+        <img src={logoUrl} alt="Paila Nepal" className="h-12 md:h-[54px] w-auto max-w-[220px] object-contain transition-transform duration-300 group-hover:-rotate-2 drop-shadow-sm" />
       ) : (
         <>
-          <LogoMark className="w-10 h-10 transition-transform duration-300 group-hover:-rotate-6" />
+          <LogoMark className="w-12 h-12 md:w-[54px] md:h-[54px] transition-transform duration-300 group-hover:-rotate-6 drop-shadow-sm" />
           <span className="leading-none">
-            <span className="block font-display font-bold text-xl tracking-tight text-snow">
+            <span className="block font-display font-bold text-[22px] md:text-2xl tracking-tight text-snow">
               Paila<span className="text-saffron"> Nepal</span>
             </span>
             <span className="block font-mono text-[9px] tracking-[0.34em] uppercase mt-1 text-fog">
@@ -199,7 +199,7 @@ export function Nav({ settings }: { settings: Settings }) {
 
       {/* main bar */}
       <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-pine/95 backdrop-blur-md border-b border-line shadow-lg shadow-ink/40" : "bg-gradient-to-b from-ink/80 to-transparent"} ${!scrolled && vis.ticker ? "md:top-[33px]" : ""}`}>
-        <nav className="container-x flex items-center justify-between h-[68px]">
+        <nav className="container-x flex items-center justify-between h-[76px]">
           <Logo logoUrl={settings.logoUrl} />
           <ul className="hidden lg:flex items-center gap-1">
             {links.map((l) =>
