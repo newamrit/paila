@@ -140,6 +140,7 @@ export function visibleLinks(settings?: Settings) {
   const all = [
     { to: "/", label: L.navHome, show: true },
     { to: "/packages", label: L.navPackages, show: vis.pagePackages },
+    { to: "/gallery", label: L.navGallery, show: vis.pageGallery },
     { to: "/blogs", label: L.navBlogs, show: vis.pageBlogs },
     { to: "/about", label: L.navAbout, show: vis.pageAbout },
     { to: "/contact", label: L.navContact, show: vis.pageContact },

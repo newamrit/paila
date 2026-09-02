@@ -9,12 +9,14 @@ import type { Settings, Package, Mode, VisibilityFlags, MaintenanceConfig } from
 import Home from "./pages/Home";
 import { PackagesPage, PackageDetailPage } from "./pages/Tours";
 import { BlogsPage, BlogDetailPage } from "./pages/Blogs";
+import GalleryPage from "./pages/Gallery";
 import { AboutPage, ContactPage, NotFoundPage } from "./pages/InfoPages";
 import { AdminLogin, AdminArea } from "./admin/Admin";
 import AdminDashboard from "./admin/Dashboard";
 import AdminPackages from "./admin/AdminPackages";
 import AdminBookings from "./admin/AdminBookings";
 import AdminBlogs from "./admin/AdminBlogs";
+import AdminGallery from "./admin/AdminGallery";
 import AdminSettings from "./admin/AdminSettings";
 import AdminContent from "./admin/AdminContent";
 
@@ -288,6 +290,7 @@ export default function App() {
               <Route path="/packages/:slug" element={<GatedPage flag="pagePackages"><PackageDetailPage /></GatedPage>} />
               <Route path="/blogs" element={<GatedPage flag="pageBlogs"><BlogsPage /></GatedPage>} />
               <Route path="/blogs/:slug" element={<GatedPage flag="pageBlogs"><BlogDetailPage /></GatedPage>} />
+              <Route path="/gallery" element={<GatedPage flag="pageGallery"><GalleryPage /></GatedPage>} />
               <Route path="/about" element={<GatedPage flag="pageAbout"><AboutPage /></GatedPage>} />
               <Route path="/contact" element={<GatedPage flag="pageContact"><ContactPage /></GatedPage>} />
               <Route path="/admin/login" element={<AdminLogin />} />
@@ -296,6 +299,7 @@ export default function App() {
                 <Route path="packages" element={<AdminPackages />} />
                 <Route path="bookings" element={<AdminBookings />} />
                 <Route path="blogs" element={<AdminBlogs />} />
+                <Route path="gallery" element={<AdminGallery />} />
                 <Route path="content" element={<AdminContent />} />
                 <Route path="settings" element={<AdminSettings />} />
               </Route>

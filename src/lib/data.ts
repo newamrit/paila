@@ -102,6 +102,15 @@ export interface Blog {
 
 export type BookingStatus = "pending" | "confirmed" | "cancelled";
 
+/** A photo on the public Gallery page, managed from the CMS. */
+export interface GalleryPhoto {
+  id: number;
+  src: string;
+  caption: string;
+  tag: string;
+  createdAt: string;
+}
+
 export interface Booking {
   id: number;
   ref: string;
@@ -128,6 +137,7 @@ export interface VisibilityFlags {
   pageBlogs: boolean;
   pageAbout: boolean;
   pageContact: boolean;
+  pageGallery: boolean;
   searchWidget: boolean;
   marquee: boolean;
   featured: boolean;
@@ -145,7 +155,7 @@ export interface VisibilityFlags {
 
 export const DEFAULT_SECTIONS: VisibilityFlags = {
   ticker: true, bookingCta: true,
-  pagePackages: true, pageBlogs: true, pageAbout: true, pageContact: true,
+  pagePackages: true, pageBlogs: true, pageAbout: true, pageContact: true, pageGallery: true,
   searchWidget: true, marquee: true, featured: true, programs: true,
   whyUs: true, testimonials: true, faq: true, homeBlogs: true, cta: true,
   flags: true, skyline: true, footerSocials: true, whatsapp: true,
@@ -429,6 +439,7 @@ export interface SiteLabels {
   navBlogs: string;
   navAbout: string;
   navContact: string;
+  navGallery: string;
   heroExploreBtn: string;
   heroStoryBtn: string;
   searchPlaceholder: string;
@@ -452,6 +463,7 @@ export const DEFAULT_LABELS: SiteLabels = {
   navBlogs: "Blogs",
   navAbout: "About",
   navContact: "Contact",
+  navGallery: "Gallery",
   heroExploreBtn: "Explore Packages",
   heroStoryBtn: "Our Story",
   searchPlaceholder: "Search Everest, safari, Mustang…",
@@ -925,6 +937,19 @@ export const seedBookings: Booking[] = [
   { id: 5, ref: "PN-2026-1046", packageId: null, packageTitle: "General inquiry", name: "Yuki Tanaka", email: "yuki.tanaka@example.jp", phone: "", country: "Japan", travelDate: "2026-04-01", travelers: 1, total: 0, notes: "Solo traveller, 3 weeks in April. Torn between Mustang and Manaslu.", type: "inquiry", status: "pending", createdAt: "2026-01-13T03:55:00.000Z" },
 ];
 
+export const seedGallery: GalleryPhoto[] = [
+  { id: 1, src: IMG.everest, caption: "Prayer flags over the Khumbu Icefall, Everest Base Camp", tag: "Everest", createdAt: "2026-01-10T08:00:00.000Z" },
+  { id: 2, src: IMG.poonhill, caption: "First light on Dhaulagiri from Poon Hill", tag: "Poon Hill", createdAt: "2026-01-09T08:00:00.000Z" },
+  { id: 3, src: IMG.mustang, caption: "The walled city of Lo Manthang, Upper Mustang", tag: "Mustang", createdAt: "2026-01-08T08:00:00.000Z" },
+  { id: 4, src: IMG.langtang, caption: "Morning mist rolling through the Langtang valley", tag: "Langtang", createdAt: "2026-01-07T08:00:00.000Z" },
+  { id: 5, src: IMG.chitwan, caption: "A one-horned rhino in the elephant grass, Chitwan", tag: "Wildlife", createdAt: "2026-01-06T08:00:00.000Z" },
+  { id: 6, src: IMG.pokhara, caption: "Paragliders over Phewa Lake with Machhapuchhre behind", tag: "Pokhara", createdAt: "2026-01-05T08:00:00.000Z" },
+  { id: 7, src: IMG.boudhanath, caption: "Boudhanath stupa at dusk, eyes of the Buddha", tag: "Culture", createdAt: "2026-01-04T08:00:00.000Z" },
+  { id: 8, src: IMG.annapurna, caption: "Crossing Thorong La at 5,416 m, Annapurna Circuit", tag: "Annapurna", createdAt: "2026-01-03T08:00:00.000Z" },
+  { id: 9, src: IMG.food, caption: "Dal bhat power — 24 hour fuel on the trail", tag: "Trail food", createdAt: "2026-01-02T08:00:00.000Z" },
+  { id: 10, src: IMG.hero, caption: "The long walk begins — Lukla to Phakding", tag: "Everest", createdAt: "2026-01-01T08:00:00.000Z" },
+];
+
 export const seedSettings: Settings = {
   siteName: "Paila Nepal", tagline: "Treks · Tours · Safaris",
   heroKicker: "Chabahil · Kathmandu · Est. 2012",
@@ -1041,7 +1066,7 @@ export function logout() { setToken(null); clearSession(); }
 const API_BASE: string =
   ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL ?? "/api");
 
-const DB_KEY = "paila_db_v6";
+const DB_KEY = "paila_db_v7";
 let cachedMode: Mode | null = null;
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -1093,6 +1118,7 @@ interface DB {
   packages: Package[];
   blogs: Blog[];
   bookings: Booking[];
+  gallery: GalleryPhoto[];
 }
 
 function loadDB(): DB {
@@ -1109,6 +1135,7 @@ function loadDB(): DB {
     packages: JSON.parse(JSON.stringify(seedPackages)),
     blogs: JSON.parse(JSON.stringify(seedBlogs)),
     bookings: JSON.parse(JSON.stringify(seedBookings)),
+    gallery: JSON.parse(JSON.stringify(seedGallery)),
   };
   saveDB(db);
   return db;
@@ -1328,6 +1355,53 @@ export async function deleteBooking(id: number): Promise<void> {
   }
   const db = loadDB();
   db.bookings = db.bookings.filter((b) => b.id !== id);
+  saveDB(db);
+  await delay(200);
+}
+
+/* ---------------- gallery ---------------- */
+
+export async function fetchGallery(): Promise<GalleryPhoto[]> {
+  if ((await getMode()) === "live") return req<GalleryPhoto[]>("gallery.php");
+  return loadDB().gallery;
+}
+
+export async function saveGalleryPhoto(input: Partial<GalleryPhoto>): Promise<GalleryPhoto> {
+  if ((await getMode()) === "live") {
+    return req<GalleryPhoto>("gallery.php", {
+      method: input.id ? "PUT" : "POST",
+      body: JSON.stringify(input),
+    });
+  }
+  const db = loadDB();
+  await delay(200);
+  if (input.id) {
+    const i = db.gallery.findIndex((g) => g.id === input.id);
+    if (i === -1) throw new Error("Photo not found.");
+    db.gallery[i] = { ...db.gallery[i], ...input } as GalleryPhoto;
+    saveDB(db);
+    return db.gallery[i];
+  }
+  const id = Math.max(0, ...db.gallery.map((g) => g.id)) + 1;
+  const photo: GalleryPhoto = {
+    id,
+    src: input.src || "",
+    caption: input.caption || "",
+    tag: input.tag || "",
+    createdAt: new Date().toISOString(),
+  };
+  db.gallery.unshift(photo);
+  saveDB(db);
+  return photo;
+}
+
+export async function deleteGalleryPhoto(id: number): Promise<void> {
+  if ((await getMode()) === "live") {
+    await req(`gallery.php?id=${id}`, { method: "DELETE" });
+    return;
+  }
+  const db = loadDB();
+  db.gallery = db.gallery.filter((g) => g.id !== id);
   saveDB(db);
   await delay(200);
 }
