@@ -117,6 +117,15 @@ CREATE TABLE IF NOT EXISTS `settings` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `gallery` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `src` VARCHAR(600) NOT NULL,
+  `caption` VARCHAR(300) NOT NULL DEFAULT '',
+  `tag` VARCHAR(60) NOT NULL DEFAULT '',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- =====================================================================
 -- OPTIONAL sample content — delete any rows you don't want from the CMS
 -- =====================================================================
