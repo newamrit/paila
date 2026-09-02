@@ -1,11 +1,10 @@
-# Paila Nepal — crawl policy
+# Paila Nepal — allow search engines to index the public site.
+# The admin CMS lives under /#/admin, which search engines don't follow
+# (hash fragments are not crawled), but we disallow the API endpoints too.
+
 User-agent: *
 Allow: /
-
-# Keep the admin CMS out of search indexes
-Disallow: /#/admin
 Disallow: /api/
 Disallow: /uploads/
 
-# Sitemap of all public pages
-Sitemap: /sitemap.xml
+Sitemap: https://yourdomain.com/sitemap.xml

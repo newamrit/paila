@@ -1,27 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Paila Nepal sitemap.
+  Replace every occurrence of https://yourdomain.com with your real domain
+  before uploading to public_html/.
+  Note: this site uses hash-based routing (#/...), so search engines treat
+  the root URL as the canonical entry point; the routes below are included
+  for completeness and social sharing.
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://pailanepal.com/</loc>
+    <loc>https://yourdomain.com/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://pailanepal.com/#/packages</loc>
+    <loc>https://yourdomain.com/#/packages</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://pailanepal.com/#/blogs</loc>
+    <loc>https://yourdomain.com/#/blogs</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://pailanepal.com/#/about</loc>
+    <loc>https://yourdomain.com/#/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://pailanepal.com/#/contact</loc>
+    <loc>https://yourdomain.com/#/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

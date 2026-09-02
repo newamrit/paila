@@ -5,7 +5,7 @@ import { BlogCard, PageHero, Reveal, Spinner, accent } from "../components/share
 import { fetchBlogs, fetchBlogBySlug, fmtDate, DEFAULT_INTROS } from "../lib/data";
 import { useSite } from "../App";
 import type { Blog } from "../lib/data";
-import { usePageMeta } from "../lib/seo";
+import { usePageMeta, articleLd, breadcrumbLd } from "../lib/seo";
 
 /* ================= BLOG LIST ================= */
 
@@ -78,6 +78,16 @@ export function BlogDetailPage() {
     path: blog ? `blogs/${blog.slug}` : "blogs",
     image: blog?.image,
     type: "article",
+    jsonLd: blog
+      ? [
+          ...articleLd(blog),
+          breadcrumbLd([
+            { name: "Home", path: "" },
+            { name: "Blogs", path: "blogs" },
+            { name: blog.title, path: `blogs/${blog.slug}` },
+          ]),
+        ]
+      : undefined,
   });
 
   useEffect(() => {

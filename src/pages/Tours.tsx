@@ -7,7 +7,7 @@ import type { IconName } from "../components/Icons";
 import { PackageCard, PageHero, Reveal, DiffDots, Spinner, accent, toast } from "../components/shared";
 import { fetchPackageBySlug, createBooking, slugify, fmtDate, DEFAULT_INTROS, pkgRegion, pkgCustom } from "../lib/data";
 import type { Package } from "../lib/data";
-import { usePageMeta } from "../lib/seo";
+import { usePageMeta, tourLd, breadcrumbLd } from "../lib/seo";
 
 /* ================= PACKAGES LIST ================= */
 
@@ -289,6 +289,17 @@ export function PackageDetailPage() {
     description: pkg?.short || undefined,
     path: pkg ? `packages/${pkg.slug}` : "packages",
     image: pkg?.image,
+    type: "product",
+    jsonLd: pkg
+      ? [
+          ...tourLd(pkg),
+          breadcrumbLd([
+            { name: "Home", path: "" },
+            { name: "Packages", path: "packages" },
+            { name: pkg.title, path: `packages/${pkg.slug}` },
+          ]),
+        ]
+      : undefined,
   });
 
   if (pkg === undefined) {

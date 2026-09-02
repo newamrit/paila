@@ -4,9 +4,9 @@ import { useSite } from "../App";
 import { Icon } from "../components/Icons";
 import type { IconName } from "../components/Icons";
 import { PageHero, Reveal, SectionHead, Spinner, accent, toast } from "../components/shared";
-import { createBooking, toMapEmbed, DEFAULT_ABOUT, DEFAULT_CONTACT, SOCIAL_ICONS } from "../lib/data";
+import { createBooking, toMapEmbed, DEFAULT_ABOUT, DEFAULT_CONTACT, SOCIAL_ICONS, DEFAULT_FAQS } from "../lib/data";
 import type { AboutContent, ContactContent } from "../lib/data";
-import { usePageMeta } from "../lib/seo";
+import { usePageMeta, faqLd, breadcrumbLd } from "../lib/seo";
 
 /* ================= ABOUT ================= */
 
@@ -17,6 +17,10 @@ export function AboutPage() {
     title: "About Paila Nepal — Our Story, Mission & Team",
     description: "A government-licensed trekking agency from Chabahil, Kathmandu since 2012. Meet the guides, our mission, vision and the philosophy behind every Paila Nepal trip.",
     path: "about",
+    jsonLd: [
+      ...(settings.faqs && settings.faqs.length ? [faqLd(settings.faqs)] : [faqLd(DEFAULT_FAQS)]),
+      breadcrumbLd([{ name: "Home", path: "" }, { name: "About", path: "about" }]),
+    ],
   });
 
   return (
