@@ -69,6 +69,7 @@ export const NAV_ITEMS = [
   { to: "/admin/packages", label: "Packages", icon: "box" as const },
   { to: "/admin/bookings", label: "Bookings", icon: "inbox" as const },
   { to: "/admin/blogs", label: "Blogs", icon: "doc" as const },
+  { to: "/admin/gallery", label: "Gallery", icon: "image" as const },
   { to: "/admin/content", label: "Page content", icon: "edit" as const },
   { to: "/admin/settings", label: "Settings", icon: "gear" as const },
 ];
@@ -78,6 +79,7 @@ const TITLES: Record<string, string> = {
   "/admin/packages": "Packages",
   "/admin/bookings": "Bookings",
   "/admin/blogs": "Blogs",
+  "/admin/gallery": "Gallery",
   "/admin/content": "Page content",
   "/admin/settings": "Settings",
 };
