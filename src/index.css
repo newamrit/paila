@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: var(--t-ink);
+  --color-pine: var(--t-pine);
+  --color-pine2: var(--t-pine2);
+  --color-line: var(--t-line);
+  --color-snow: var(--t-snow);
+  --color-mist: var(--t-mist);
+  --color-fog: var(--t-fog);
+  --color-saffron: var(--t-saffron);
+  --color-flame: var(--t-flame);
+  --color-sage: var(--t-sage);
+  --color-glacier: var(--t-glacier);
+  /* "coal" = text that sits ON accent fills — dark on bright fills, light on dark fills */
+  --color-coal: var(--t-coal);
+  --color-ok: var(--t-ok);
+  --color-bad: var(--t-bad);
+  --color-navy: #012871; /* brand navy — constant in both themes */
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Spline Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+}
+
+/* Light is the default theme; dark mode is applied via the html.dark class. */
+:root {
+  color-scheme: light;
+  --t-ink: #e4edeb; --t-pine: #f1f7f6; --t-pine2: #ffffff; --t-line: #bccfc9;
+  --t-snow: #10242c; --t-mist: #35505b; --t-fog: #57707a;
+  --t-saffron: #c74400; --t-flame: #b23a20; --t-sage: #3c6a4a; --t-glacier: #35687d;
+  --t-coal: #f1f5f2; --t-ok: #2e7d43; --t-bad: #b23c24;
+  --t-brandnavy: #012871;
+  --sky-fill: #23424d; --sky-ridge: #c3d5d1; --sky-bird: #35687d;
+  --hero-ridge1: #c9dbd8; --hero-ridge2: #dae7e4;
+}
+html.dark {
+  color-scheme: dark;
+  --t-ink: #0b161d; --t-pine: #12242e; --t-pine2: #1b323d; --t-line: #284754;
+  --t-snow: #f1f5f2; --t-mist: #c6d4d0; --t-fog: #8aa3a3;
+  --t-saffron: #f35500; --t-flame: #c8452c; --t-sage: #4c7c59; --t-glacier: #8fb8c9;
+  --t-coal: #0b161d; --t-ok: #7fc48f; --t-bad: #e88b76;
+  --sky-fill: #162c37; --sky-ridge: #1b323d; --sky-bird: #8fb8c9;
+  --hero-ridge1: #1b323d; --hero-ridge2: #24404d;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-ink text-snow font-body antialiased; overflow-x: hidden; transition: background-color .45s ease, color .45s ease; }
+/* unlayered safety net — beats any stray boot/inline background pins */
+html.dark body { background-color: #0b161d; color: #f1f5f2; }
+::selection { background: var(--t-saffron); color: #0b161d; }
+:focus-visible { outline: 2px solid var(--t-saffron); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--t-ink); }
+::-webkit-scrollbar-thumb { background: var(--t-line); border-radius: 8px; border: 2px solid var(--t-ink); }
+::-webkit-scrollbar-thumb:hover { background: var(--t-saffron); }
+
+.grain::after {
+  content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.dark .grain::after { opacity: .05; }
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1220px] px-5 md:px-8; }
+  .kicker { @apply font-mono text-[11px] md:text-xs uppercase tracking-[0.28em] text-saffron; }
+  .display { @apply font-display font-bold tracking-[-0.02em]; }
+  .btn-solid {
+    @apply inline-flex items-center gap-2 bg-saffron text-coal font-display font-bold rounded-md px-5 py-3 text-sm md:text-base transition-all duration-300 hover:bg-snow hover:-translate-y-0.5 active:translate-y-0 cursor-pointer;
+  }
+  .btn-line {
+    @apply inline-flex items-center gap-2 border border-line text-snow font-display font-semibold rounded-md px-5 py-3 text-sm md:text-base transition-all duration-300 hover:border-saffron hover:text-saffron hover:-translate-y-0.5 cursor-pointer;
+  }
+  .input-dark {
+    @apply w-full bg-pine border border-line rounded-md px-4 py-3 text-sm text-snow placeholder:text-fog/70 focus:border-saffron focus:outline-none transition-colors;
+    color-scheme: inherit;
+  }
+  .label-dark { @apply block font-mono text-[10px] uppercase tracking-[0.2em] text-fog mb-1.5; transition: color .45s ease; }
+  .kicker, .display { transition: color .45s ease; }
+  .card-dark { @apply bg-pine border border-line rounded-lg; transition: background-color .45s ease, border-color .45s ease; }
+  .text-outline { -webkit-text-stroke: 1px color-mix(in srgb, var(--t-snow) 15%, transparent); color: transparent; }
+  .sheen { position: relative; overflow: hidden; }
+  .sheen::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--t-snow) 14%, transparent) 48%, transparent 62%);
+    transform: translateX(-130%); transition: transform .9s ease;
+  }
+  .sheen:hover::after { transform: translateX(130%); }
+}
+
+/* ---------- motion ---------- */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.19,.8,.22,1); will-change: opacity, transform; }
+.reveal.in { opacity: 1; transform: none; }
+
+@keyframes kenburns { 0% { transform: scale(1.05) translate(0,0); } 100% { transform: scale(1.18) translate(-1.5%,-2%); } }
+.kenburns { animation: kenburns 22s ease-in-out infinite alternate; }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 36s linear infinite; }
+.marquee-track:hover { animation-play-state: paused; }
+
+@keyframes flutter {
+  0%,100% { transform: rotate(0deg) skewX(0deg); } 25% { transform: rotate(-4deg) skewX(6deg); }
+  50% { transform: rotate(2deg) skewX(-4deg); } 75% { transform: rotate(-2deg) skewX(3deg); }
+}
+.flag-flutter { transform-origin: top center; animation: flutter 2.6s ease-in-out infinite; }
+
+@keyframes pulse-dot {
+  0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--t-saffron) 55%, transparent); }
+  70% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--t-saffron) 0%, transparent); }
+}
+.pulse-dot { animation: pulse-dot 2.2s ease-out infinite; }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toast-in .35s cubic-bezier(.19,.8,.22,1) both; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(18px) scale(.975); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop-in .4s cubic-bezier(.19,.8,.22,1) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in .3s ease both; }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.float-y { animation: float-y 5s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .8s linear infinite; }
+.spin-slow { animation: spin 26s linear infinite; }
+
+@keyframes dash-draw { from { stroke-dashoffset: var(--dash, 600); } to { stroke-dashoffset: 0; } }
+.dash-draw { animation: dash-draw 2.4s cubic-bezier(.4,0,.2,1) forwards; }
+
+@keyframes hero-line { from { transform: translateY(110%); } to { transform: translateY(0); } }
+.hero-line { display: block; overflow: hidden; }
+.hero-line > span { display: block; animation: hero-line 1s cubic-bezier(.19,.8,.22,1) both; }
+
+@keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: .95; } }
+.twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.shimmer { background: linear-gradient(100deg, var(--t-pine2) 40%, var(--t-line) 50%, var(--t-pine2) 60%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+
+/* moving caution tape — maintenance gate */
+@keyframes hazardMove { from { background-position: 0 0; } to { background-position: 56px 0; } }
+.hazard {
+  background: repeating-linear-gradient(-45deg, var(--t-saffron) 0 14px, color-mix(in srgb, var(--t-ink) 85%, var(--t-saffron)) 14px 28px);
+  animation: hazardMove 2.6s linear infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
